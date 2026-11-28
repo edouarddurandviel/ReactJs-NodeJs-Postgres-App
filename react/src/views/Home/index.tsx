@@ -20,8 +20,8 @@ import { schemaCreateCompany } from "../../schemas/userSchema";
 
 const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
   const [companyList, setCompanyList] = useState<Company[]>([]);
-  const [createEntry, setCreateEntry] = useState<boolean | null>(null);
-  const formRef = useRef("home") as any;
+  const [postAction, setActionType] = useState<boolean | null>(null);
+  const homeForm = useRef("home") as any;
   const KHFdefaultValues = {
     id: "",
     name: "",
@@ -45,6 +45,12 @@ const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
     };
   }, [dispatch]);
 
+  // const imgStream = (imgPath: ReadableStream) => {
+  //    return URL.createObjectURL(
+  //     new Blob(imgPath, { type: 'image/jpg' })
+  //   );
+  // }
+
   useEffect(() => {
     if(companies && companies.length){
       setCompanyList(
@@ -66,13 +72,16 @@ const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
   }, [companies]);
 
   const submit: SubmitHandler<Company> = (values: Company) => {
-    if(createEntry){
-        dispatch(
-          actions.company.addOneCompany({
-            data: values,
-          }),
-        )
-      }else{
+    switch(postAction){
+      case true:
+          dispatch(
+            actions.company.addOneCompany({
+              data: values,
+            }),
+          );
+          break;
+
+      default: 
         dispatch(
           actions.company.updateOneCompany({
             params: {
@@ -81,10 +90,9 @@ const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
             data: values,
           })
         );
-      }
-
-    formRef.current?.resetForm(KHFdefaultValues);
-  };
+    };
+    homeForm.current.resetForm(KHFdefaultValues);
+}
 
   const handleDeleteItem = (item: string) => {
     dispatch(
@@ -97,9 +105,9 @@ const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
   };
 
   const handleEditModal = (data: Company) => {
-    setCreateEntry(false);
+    setActionType(false);
 
-    formRef.current?.resetForm({
+    homeForm.current.resetForm({
       id: data.id,
       name: data.name,
       activity: data.activity,
@@ -108,8 +116,8 @@ const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
   };
 
   const handleNewModal = () => {
-    setCreateEntry(!createEntry);
-    formRef.current?.resetForm(KHFdefaultValues);
+    setActionType(!postAction);
+    homeForm.current.resetForm(KHFdefaultValues);
   };
 
   return (
@@ -129,15 +137,15 @@ const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
           </p>
           <FormActions>
             <Button
-              content={createEntry ? "Close" : "Add new entry"}
+              content={postAction ? "Close" : "Add new entry"}
               onClick={() => handleNewModal()}
             />
 
-            <FormActionsLabel>{createEntry ? "Add new entry" : "Edit document"}</FormActionsLabel>
+            <FormActionsLabel>{postAction ? "Add new entry" : "Edit document"}</FormActionsLabel>
           </FormActions>
 
           <ReactHookForm
-            ref={formRef}
+            ref={homeForm}
             defaultValues={KHFdefaultValues}
             validationSchema={schemaCreateCompany}
           >
@@ -153,7 +161,11 @@ const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
                   render={({ field }) => (
                     <input
                       type="file"
-                      onChange={(e) => field.onChange(e.target.files?.[0] ?? null)}
+                      onChange={(event) => {
+                        if(event.target.files){
+                          field.onChange(event.target.files[0] ?? null)
+                        }
+                      }}
                     />
                   )}
                 />
@@ -173,10 +185,10 @@ const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
         <RightColumn>
           {(companiesLoading && <div>Is loading...</div>) ||
             (companyList &&
-              companyList.map((c) => (
+              companyList.map((company) => (
                 <MainList
-                  key={c.id}
-                  data={c}
+                  key={company.id}
+                  data={company}
                   handleEditModal={handleEditModal}
                   handleDeleteItem={handleDeleteItem}
                 />
@@ -186,6 +198,7 @@ const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
     </>
   );
 };
+
 
 const mapStateToProps = (state: RootState) => {
   return {
