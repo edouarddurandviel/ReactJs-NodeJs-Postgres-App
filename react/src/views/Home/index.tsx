@@ -37,13 +37,16 @@ const Index = ({ dispatch, user, companies, companiesLoading }: HomeProps) => {
   };
 
   useEffect(() => {
-    dispatch(actions.socket.company.subscribeAllCompanies());
-    dispatch(actions.company.getAllCompanies());
 
-    return () => {
-      dispatch(actions.socket.company.unsubscribeAllCompanies());
-    };
-  }, [dispatch]);
+    if(user){
+      dispatch(actions.socket.company.subscribeAllCompanies());
+      dispatch(actions.company.getAllCompanies());
+
+      return () => {
+        dispatch(actions.socket.company.unsubscribeAllCompanies());
+      };
+    }
+  }, [dispatch, user]);
 
   // const imgStream = (imgPath: ReadableStream) => {
   //    return URL.createObjectURL(

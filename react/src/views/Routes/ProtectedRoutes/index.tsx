@@ -18,7 +18,7 @@ const Index = ({ user, session, children }: PrivateRouteProps) => {
   } 
   
   if(session && user){
-    return <Navigate to="/" replace />
+    return <Navigate to="/"  replace />
   }
 
     return children;
