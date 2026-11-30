@@ -10,12 +10,19 @@ export default {
     bucket: process.env.GOOGLE_CLOUD_STORAGE
   },
   minio: {
-    test: process.env.BUCKET
+    test: process.env.BUCKET,
+    port: process.env.MINIO_PORT,
+    endPoint: process.env.MINIO_ENDPOINT,
+    accessKey: process.env.MINIO_ACCESS_KEY,
+    secretKey: process.env.MINIO_SECRET_KEY,
   },
   socket: {
     domain: process.env.WS_DOMAIN
   },
   remote: {
     domains: process.env.PUBLIC_AUTHORIZED_DOMAINS
+  },
+  downloads: {
+    domains: process.env.DOWNLOAD_AUTHORIZED_DOMAINS
   }
 };
