@@ -1,7 +1,7 @@
 import express, { Request, Response } from "express";
 import CompanyController from "../company";
 import { handleErrors } from "@src/_lib/server";
-import { remotePostAccess } from "@src/middleware/remoteAccess";
+import { remoteAccessCors } from "@src/middleware/remoteAccess";
 import { ExtendedRequest } from "@src/_interfaces/requests";
 
 export default () => {
@@ -9,7 +9,7 @@ export default () => {
 
   const companyServices = new CompanyController();
 
-  router.post("/remote/post", remotePostAccess, async (req: ExtendedRequest, res: Response) => {
+  router.post("/remote/post", remoteAccessCors, async (req: ExtendedRequest, res: Response) => {
     try {
       const result = await companyServices.getCompanyLogs();
 
