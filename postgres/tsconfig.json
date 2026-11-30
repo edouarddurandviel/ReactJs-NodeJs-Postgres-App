@@ -1,31 +1,30 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "CommonJS",
-    "moduleResolution": "node",
-    "lib": ["es2022"],
-    "baseUrl": ".",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
     "paths": {
-      "@src/*": ["src/*"]
+      "@src/*": ["./src/*"]
     },
-    "sourceMap": false,
+    "strict": true,
     "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
     "rootDir": "src",
     "outDir": "dist",
-    "strict": true,
     "noEmit": false,
-    "skipLibCheck": true,
     "resolveJsonModule": true,
     "isolatedModules": false,
     "noEmitOnError": true,
-    "forceConsistentCasingInFileNames": true,
     "experimentalDecorators": true,
     "exactOptionalPropertyTypes": true,
     "noFallthroughCasesInSwitch": true,
     "emitDecoratorMetadata": true,
-    "types": ["node"]
+    "types": ["node"],
+    "sourceMap": false,
   },
-  "include": ["src/**/*"],
+  "include": ["./src/**/*"],
   "exclude": ["node_modules", "dist", "src/test"],
   "watchOptions": {
     "watchFile": "useFsEvents",

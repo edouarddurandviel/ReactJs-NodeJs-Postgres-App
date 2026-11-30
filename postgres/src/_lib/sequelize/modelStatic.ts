@@ -12,7 +12,7 @@ import {
   ModelStatic,
   Optional,
   UpdateOptions
-} from "sequelize/types";
+} from "sequelize";
 import sequelize from "@src/models";
 
 const db = sequelize.instance();
