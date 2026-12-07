@@ -49,7 +49,7 @@ const Index = ({ dispatch }: UserProps) => {
           </Message>
           <Message>
             Cookies are valid for 1 week. Upon expiration, the user token is removed from the
-            MongoDB token table.
+            Postgres token table.
           </Message>
           <Formiz connect={form}>
             <Form
