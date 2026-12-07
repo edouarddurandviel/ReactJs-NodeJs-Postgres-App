@@ -1,12 +1,11 @@
-import fs from "fs";
+import fs from "node:fs";
 import { resizeImage } from "@src/_utils/sharp";
 import { getFileDetailedStats } from "@src/services/files";
 
 export const saveImageResizedFile = async (
-  file: any,
+  file: Express.Multer.File,
   width: number,
   height: number,
-  currentImg?: string
 ) => {
   const fileName = file.filename.split(".")[0];
   const extName = `-${width}x${height}.jpeg`;
@@ -17,8 +16,8 @@ export const saveImageResizedFile = async (
     fs.mkdirSync(targetFolder);
   }
 
-  if (currentImg) {
-    fs.rmSync(`uploads/${currentImg}`);
+  if (file.filename) {
+    fs.rmSync(`uploads/${file.filename}`);
   }
 
   const resizedImage = await resizeImage(file.path, width, height, targetFolder, outputFileName);

@@ -32,7 +32,7 @@ export const getConnection = async (query: string, bindParams: any[]) => {
   };
 };
 
-export const closeConnection = async () => {
+export const closeSequelizeConnection = async () => {
   if (dbInstance) {
     await dbInstance.close();
   }

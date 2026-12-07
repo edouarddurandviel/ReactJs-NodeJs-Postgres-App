@@ -1,8 +1,5 @@
 import styled from "styled-components";
 
-interface AlertProps {
-  color: string;
-}
 
 export const AuthAlert = styled.div`
   display: flex;

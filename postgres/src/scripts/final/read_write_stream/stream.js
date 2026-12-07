@@ -1,133 +1,127 @@
-const { Readable, Writable, Transform} = require("node:stream");
+const { Readable, Writable, Transform } = require("node:stream");
 
 class CustomStringStream extends Readable {
+  #data;
+  #sent = false;
 
-        #data;
-        #sent = false;
+  constructor(data) {
+    const serialized = JSON.stringify(data);
+    const sizeInBytes = Buffer.byteLength(serialized, "utf8");
 
-        constructor(data){
+    super({ highWaterMark: sizeInBytes });
+    this.#data = serialized;
+  }
 
-            const serialized = JSON.stringify(data);
-            const sizeInBytes = Buffer.byteLength(serialized, "utf8");
-                
-            super({ highWaterMark: sizeInBytes });
-            this.#data = serialized
-        }
-        
-        _read(){
-            if (this.#sent) return;
+  _read() {
+    if (this.#sent) return;
 
-            this.#sent = true;
+    this.#sent = true;
 
-            this.push(this.#data);
-            this.push(null);
-        }
+    this.push(this.#data);
+    this.push(null);
+  }
 
-        async toPromise() {
-            const chunks = await this.toArray();
-            return chunks.join("");
-        }
-
-    }
-
-
-
-const writableStream = (highWaterMark, controller) => {
-    return new Writable({
-        objectMode: true,
-        highWaterMark: highWaterMark,
-        write(data, enc, cb) {
-            try{
-                console.log("[write]", "Write output:", data);
-                cb();
-            }catch(err){
-                cb(err);
-            }
-        },
-        signal: controller.signal
-    });
+  async toPromise() {
+    const chunks = await this.toArray();
+    return chunks.join("");
+  }
 }
 
-const uppercaseTransformStream = (options = {
-    writableHighWaterMark, 
-    readableHighWaterMark
-}) => {
+const readableStream = (highWaterMark, signal, objectMode) => {
+  return new Readable({
+    objectMode: objectMode,
+    highWaterMark: highWaterMark,
+    construct(cb) {
+      if (signal && signal.aborted) {
+        cb(signal.reason || new Error("Stream aborted"));
+      }
+      cb();
+    },
+    read(size) {
+      if (size) {
+        console.log("[read]", "Read output size:", size);
+      }
+    },
+    signal: signal
+  });
+};
 
-    return new Transform({
-    writableObjectMode: true,
-    readableObjectMode: true,
+const uppercaseTransformStream = (
+  options = {
+    writableHighWaterMark,
+    readableHighWaterMark,
+    objectMode
+  }
+) => {
+  return new Transform({
+    writableObjectMode: options.objectMode,
+    readableObjectMode: options.objectMode,
     writableHighWaterMark: options.writableHighWaterMark,
     readableHighWaterMark: options.writableHighWaterMark,
     construct(cb) {
-      this.data = '';
+      this.data = [];
       cb();
     },
     transform(chunk, enc, cb) {
-        try {
-            this.output = chunk.map((el) => ({
-                ...el,
-                item: el.item.toUpperCase()
-            }));
-            cb(null, this.output);
-        } catch (err) {
-            cb(err);
-        }
+      try {
+        this.data = chunk.map(el => ({
+          ...el,
+          item: el.item.toUpperCase(enc)
+        }));
+        cb(null, this.data);
+      } catch (err) {
+        cb(err);
+      }
     },
     flush(cb) {
       try {
         // finally
         // if stream has not finiched
         // here json output
-        if(this.data.length){
-            this.push(this.data);
-            this.data = '';
+        if (this.data.length) {
+          this.push(this.data);
+          this.data = "";
         }
-      
+
         cb();
       } catch (err) {
         cb(err);
       }
     },
-    destroy(err, callback) {
-        this.data = [];
-        callback(err);
+    destroy(err, cb) {
+      this.data = [];
+      cb(err);
     },
-    final(callback) {
-        try {
-            console.log("[final]", "finalizing writable side");
-            callback();
-
-        } catch (err) {
-            callback(err);
-        }
+    final(cb) {
+      try {
+        console.log("[final]", "finalizing writable side");
+        cb();
+      } catch (err) {
+        cb(err);
+      }
     }
-    })
-}
-
-const readableStream = (highWaterMark, signal) => {
-    return new Readable({
-        objectMode: true,
-        highWaterMark: highWaterMark,
-        construct(cb) {
-            this.data = '';
-            if(signal && signal.aborted){
-                cb(signal.reason || new Error("Stream aborted"));  
-            }
-            cb();
-        },
-        read(size) {
-            if(size){
-                console.log("[read]", "Read output size:", size);
-            }
-        },
-        signal: signal
-    });
-}
-
-module.exports = { 
-    CustomStringStream, 
-    uppercaseTransformStream,
-    writableStream,
-    readableStream
+  });
 };
 
+const writableStream = (highWaterMark, controller, objectMode) => {
+  return new Writable({
+    objectMode: objectMode,
+    highWaterMark: highWaterMark,
+    write(data, enc, cb) {
+      try {
+        console.log("[write]", "Write output:", data);
+        cb();
+      } catch (err) {
+        cb(err);
+      }
+    },
+    signal: controller.signal
+  });
+};
+
+module.exports = {
+  CustomStringStream,
+  uppercaseTransformStream,
+  writableStream,
+  readableStream
+};

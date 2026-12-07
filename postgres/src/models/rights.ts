@@ -3,23 +3,26 @@ import {
   DataTypes,
   InferAttributes,
   InferCreationAttributes,
-  CreationOptional
+  CreationOptional,
+  Sequelize,
+  ForeignKey
 } from "sequelize";
+import { User } from "./user";
 
 export class Rights extends Model<InferAttributes<Rights>, InferCreationAttributes<Rights>> {
   declare id: CreationOptional<number>;
   declare content: object;
-  declare User_Id: number;
+  declare User_Id: ForeignKey<User["id"]>;
 
-  static associate(models: any) {
-    Rights.belongsTo(models.User, {
+  static associate(db: any) {
+    Rights.belongsTo(db.User, {
       foreignKey: "User_Id",
       as: "userRights"
     });
   }
 }
 
-export default (sequelize: any) => {
+export const initRights = (sequelize: Sequelize) => {
   Rights.init(
     {
       id: {
@@ -29,7 +32,12 @@ export default (sequelize: any) => {
       },
       User_Id: {
         type: DataTypes.INTEGER,
-        allowNull: false
+        allowNull: false,
+        references: {
+          model: "Users",
+          key: "id"
+        },
+        onDelete: "CASCADE"
       },
       content: {
         type: DataTypes.JSONB,

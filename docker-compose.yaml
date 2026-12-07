@@ -4,6 +4,8 @@ services:
     container_name: react
     build:
       context: ./react
+      dockerfile: Dockerfile
+      target: ReactBuild
     ports:
       - "5173:5173"
     volumes:
@@ -18,12 +20,14 @@ services:
 
   postgres-backend:
     container_name: postgres-backend
-    ports:
-    - "3000:3000"
     build:
-      context: ./postgres
+        context: ./postgres
+        dockerfile: Dockerfile
+        target: backend-production
+    ports:
+      - "${APP_EXPOSED_PORT:-3000}:${APP_INTERNAL_PORT:-3000}"
     environment:
-      NODE_ENV: docker
+      NODE_ENV: ${NODE_ENV:-docker}
     restart: always
     depends_on:
       - postgresdb
@@ -34,11 +38,11 @@ services:
     image: postgres:16
     container_name: postgresdb
     environment:
-      POSTGRES_USER: dbuser
-      POSTGRES_PASSWORD: dbpassword
-      POSTGRES_DB: mydatabase
+      POSTGRES_USER: ${POSTGRES_USER:-dbuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dbpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-mydatabase}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U dbuser -d mydatabase"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dbuser} -d ${POSTGRES_DB:-mydatabase}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -48,16 +52,41 @@ services:
       - ./postgres/data/database.202611131251.sql:/docker-entrypoint-initdb.d/init.sql
     restart: always
     ports:
-      - "5432:5432"
+      - "${POSTGRES_EXPOSED_PORT:-5432}:5432"
     networks:
       - postgres_net
+
+  minio:
+    image: minio/minio
+    container_name: minio_silo
+    environment:
+      MINIO_ROOT_USER: minioUser
+      MINIO_ROOT_PASSWORD: minioUPassword
+      MINIO_DEFAULT_BUCKETS: My_Main
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - minio_data:/data
+    networks:
+      minio_net:
+        aliases:
+          - minio-localhost  # Alias for localhost access
+    ports:
+      - "9000:9000"
+      - "9001:9001"
  
 
 volumes:
   pgdata:
+  minio_data: 
 
 networks:
   postgres_net:
+    driver: bridge
+  minio_net:
     driver: bridge
 
   # global dump with psql

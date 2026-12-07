@@ -3,7 +3,8 @@ import {
   DataTypes,
   InferAttributes,
   InferCreationAttributes,
-  CreationOptional
+  CreationOptional,
+  Sequelize
 } from "sequelize";
 
 export class CompanyAddress extends Model<
@@ -16,15 +17,15 @@ export class CompanyAddress extends Model<
   declare postcode: number;
   declare city: string;
 
-  static associate(models: any) {
-    CompanyAddress.belongsTo(models.Company, {
+  static associate(db: any) {
+    CompanyAddress.belongsTo(db.Company, {
       foreignKey: "Company_Id",
       as: "addresses"
     });
   }
 }
 
-export default (sequelize: any) => {
+export const initCompanyAddress = (sequelize: Sequelize) => {
   CompanyAddress.init(
     {
       id: {

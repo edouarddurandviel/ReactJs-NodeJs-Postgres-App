@@ -1,11 +1,9 @@
 import { Address, CreateCompany } from "@src/_interfaces/company";
 import * as companyActions from "@src/services/company/actions";
-import * as companySockets from "@src/services/company/sockets/clients";
-import path from "path";
+import path from "node:path";
 import { open } from "fs/promises";
-
-import { CompaniesFilesBadRequestError } from "@src/services/company/errors";
 import { saveImageResizedFile } from "./images";
+import { putObject } from "@src/services/minio";
 import { Company } from "@src/models/company";
 // import eventEmitter from "@libs/eventEmitter";
 // import emitter from "@services/company/emitters/company";
@@ -35,10 +33,12 @@ class CompanyController {
     return companies;
   }
 
-  public async createOneCompany(company: Company, file?: any) {
-    if(file){
+  public async createOneCompany(company: Company, file?: Express.Multer.File) {
+    if (file) {
       const createdFile = await saveImageResizedFile(file, 300, 200);
       company.imgpath = createdFile.outputFileName;
+
+      await putObject("companies", file);
     }
 
     await companyActions.findOrcreateOneCompany(company);
@@ -48,11 +48,14 @@ class CompanyController {
     await companyActions.createOneCompanyAddress(companyId, address);
   }
 
-  public async updateOneCompany(companyId: number, data: CreateCompany, file?: any) {
+  public async updateOneCompany(companyId: number, data: CreateCompany, file?: Express.Multer.File) {
     if (file) {
-      const currentFile = await companyActions.getOneCompany(companyId);
-      const createdFile = await saveImageResizedFile(file, 300, 200, currentFile.imgpath);
-      data.imgpath = createdFile.outputFileName;
+      const company = await companyActions.getOneCompany(companyId);
+      const createdFile = await saveImageResizedFile(file, 300, 200);
+      console.log(createdFile.outputFileName)
+      company.imgpath = createdFile.outputFileName;
+
+      await putObject("companies", file);
     }
     await companyActions.updateOneCompany(companyId, data);
   }

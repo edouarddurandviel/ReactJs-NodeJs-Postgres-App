@@ -38,7 +38,7 @@ app.use((req, res, next) => {
           "http://127.0.0.1:3000",
         ],
         fontSrc: ["'self'"],
-        connectSrc: ["'self'", "http://localhost:3000", "ws://localhost:3000"], // change in production mode
+        connectSrc: ["'self'", "http://localhost:3000", "ws://localhost:8080"], // change in production mode
       },
     },
   }),

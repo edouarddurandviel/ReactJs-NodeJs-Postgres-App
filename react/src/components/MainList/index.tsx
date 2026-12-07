@@ -8,6 +8,7 @@ import React from "react";
 const Index = ({ data, handleEditModal, handleDeleteItem }: MainListProps) => {
   const date = new Date(data.createdAt);
 
+
   return (
     <ItemList key={data.id}>
       <ItemListLeft>

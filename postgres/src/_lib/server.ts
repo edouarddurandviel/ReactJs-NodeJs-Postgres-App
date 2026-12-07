@@ -1,49 +1,63 @@
+import { logger } from "@src/_config/logger";
+import { Server } from "http";
 import Joi from "joi";
 import { UniqueConstraintError, ValidationError } from "sequelize";
+import { closeSequelizeConnection } from "./sequelize/sequelize";
 
-export const handleErrors = async (res: any, error: any) => {
-  return res.status(error.statusCode).json({ // 500
-    err: true,
-    error: error.message
-  });
-};
-
-export const errorManagement = (res: any, err: any) => {
-
+export const handleErrors = (res: any, err: any) => {
   if (err instanceof ValidationError) {
     return res.status(400).json({
-      err: true,
-      status: 400,
-      message: "Validation error",
+      success: false,
+      statusCode: 400,
+      type: "Database validation",
       errors: err.errors.map(e => ({
         field: e.path,
-        message: e.message,
+        message: e.message
       })),
+      name: "ValidationError"
     });
   } else if (err instanceof UniqueConstraintError) {
     return res.status(400).json({
-      err: true,
-      status: 400,
-      message: "Duplicate value",
+      success: false,
+      statusCode: 400,
+      type: "Duplicate value",
       errors: err.errors.map(e => e.message),
-      statusCode: 400
+      name: "UniqueConstraintError"
     });
-
-  } else if (err instanceof Joi.ValidationError){
+  } else if (err instanceof Joi.ValidationError) {
     return res.status(400).json({
-      err: true,
-      status: 400,
-      message: err.message
-    })
-
-  } else {
-    return res.status(err.statusCode).json({
-      err: true,
-      status: err.statusCode,
-      message: err.message,
-      ...(err.name && {name: err.name})
+      success: false,
+      statusCode: 400,
+      type: "Data validation",
+      errors: err.message,
+      name: "Joi.ValidationError"
     });
-  };
+  } else {
+    const statusCode =
+      Number.isInteger(err.statusCode) && err.statusCode >= 400 && err.statusCode <= 599
+        ? err.statusCode
+        : 500;
+
+    return res.status(statusCode).json({
+      success: false,
+      statusCode: statusCode,
+      type: "Internal",
+      error: err.message,
+      ...(err.name && { name: err.name })
+    });
+  }
+};
+
+export const handleError = async (res: any, error: any) => {
+  const statusCode =
+    Number.isInteger(error.statusCode) && error.statusCode >= 400 && error.statusCode <= 599
+      ? error.statusCode
+      : 500;
+
+  res.status(statusCode).json({
+    success: false,
+    message: error.message || "Internal Server Error"
+  });
 };
 
 // Normalize .env port into a number, string, or false
@@ -66,6 +80,9 @@ export const onErrorEvent = (error: NodeJS.ErrnoException, port: number | string
   if (error.syscall !== "listen") {
     throw error;
   }
+
+  // logger file logs
+  logger.fatal({ err: error }, "HTTP server error");
 
   // Error messages
   switch (error.code && port) {
@@ -99,4 +116,30 @@ export const noServerError = (
     (_, i) => start + i * step
   );
   return !codes.includes(statusCode);
+};
+
+export const shutDown = (signal: string, server: Server) => {
+  logger.info({ signal }, "Starting gracefull shutdown");
+  const timeOutExit = setTimeout(async () => {
+    logger.fatal("Graceful shutdown timed out");
+
+    // ressources connections
+    /////////////////////////
+    await closeSequelizeConnection();
+    server.closeAllConnections();
+    server.closeIdleConnections();
+  }, server.headersTimeout);
+
+  timeOutExit.unref();
+
+  server.close(async (error: any) => {
+    clearTimeout(timeOutExit);
+    if (error) {
+      logger.error({ err: error }, "Server shutdown failed");
+      process.exitCode = 1;
+      return;
+    }
+
+    logger.info("HTTP server closed");
+  });
 };

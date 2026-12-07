@@ -2,9 +2,9 @@ import express, { Request, Response } from "express";
 import CompanyController from "@src/services/company";
 import * as companySchemas from "@src/_joiSchemas/company";
 import * as generalSchemas from "@src/_joiSchemas/general";
-import { errorManagement, handleErrors } from "@src/_lib/server";
+import { handleErrors } from "@src/_lib/server";
 import { ExtendedRequest } from "@src/_interfaces/requests";
-import { upload } from "@src/middleware/downloadImages";
+import { upload } from "@src/middleware/uploadImages";
 import * as filesManagement from "@src/services/company/images";
 import * as companySockets from "@src/services/company/sockets/clients";
 
@@ -64,11 +64,10 @@ export default () => {
     upload.single("image"),
     async (req: ExtendedRequest, res: Response) => {
       try {
-        console.log(req.body)
         const data = await companySchemas.updateCompany.validateAsync(req.body);
-        const companyId = await generalSchemas.textSchema.validateAsync(req.params.companyId);
+        const companyId = await generalSchemas.numberSchema.validateAsync(Number(req.params.companyId));
 
-        await companyServices.updateOneCompany(parseInt(companyId), data, req.file);
+        await companyServices.updateOneCompany(companyId, data, req.file);
 
         companySockets.reloadCompanies(res);
 

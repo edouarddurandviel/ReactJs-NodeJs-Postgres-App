@@ -11,6 +11,7 @@ import {
   UserTokenBadRequestError,
   UserTokenNotFoundError
 } from "../errors";
+import { Rights } from "@src/models/rights";
 
 /**
  *
@@ -34,7 +35,12 @@ export const getOneUserWithEmail = async (email: string) => {
     where: {
       email: email
     },
-    include: ["userRights"]
+    include: [
+      {
+        model: Rights,
+        as: "userRights"
+      }
+    ]
   });
 
   if (!user) throw new UserNotFoundError();
@@ -45,7 +51,12 @@ export const getOneUserWithEmail = async (email: string) => {
 export const getAllUsers = async () => {
   const users = await findAll<User>("User", {
     order: [["email", "ASC"]],
-    include: ["userRights"]
+    include: [
+      {
+        model: Rights,
+        as: "userRights"
+      }
+    ]
   });
 
   if (users.length === 0) throw new UsersNotFoundError();
@@ -119,7 +130,6 @@ export const createOneUser = async (data: CreateUser) => {
   return user;
 };
 
-
 export const storeUserToken = async (token: string, userId: number) => {
   const userToken = await create<Token>("Token", {
     token: token,
@@ -138,7 +148,7 @@ export const getUserTokenWithId = async (token: string) => {
     }
   });
 
-  if(!user) throw new UserTokenNotFoundError();
+  if (!user) throw new UserTokenNotFoundError();
 
   return user;
 };

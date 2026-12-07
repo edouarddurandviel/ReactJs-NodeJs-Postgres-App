@@ -1,60 +1,74 @@
-export class ComapnyNotFoundError extends Error {
-  statusCode
+import { CustomError } from "@src/_lib/errors";
+
+export class ComapnyNotFoundError extends CustomError {
+  statusCode = 404;
   constructor() {
-    super();
-    this.statusCode =  404;
-    this.message = "Company not found";
-    this.name = "ComapnyNotFoundError";
+    super("Company not found");
+    this.name = this.constructor.name;
   }
 }
 
-export class ComapnyDeleteError extends Error {
-  statusCode
-  constructor() {
-    super();
-    this.statusCode =  404;
-    this.message = "Company could note be delete";
-    this.name = "ComapnyDeleteError";
+export class ComapnyDeleteError extends CustomError {
+  statusCode = 404;
+  constructor(message: string) {
+    super(message);
+    this.name = this.constructor.name;
   }
 }
 
-export class ComapniesNotFoundError extends Error {
-  statusCode;
+export class ComapniesNotFoundError extends CustomError {
+  statusCode = 404;
   constructor() {
-    super();
-    this.statusCode = 404;
-    this.message = "Companies not found";
-    this.name = "ComapniesNotFoundError";
+    super("Companies not found");
+    this.name = this.constructor.name;
   }
 }
 
-export class CompaniesBadRequestError extends Error {
-  statusCode;
+export class CompaniesBadRequestError extends CustomError {
+  statusCode = 404;
   constructor() {
-    super();
-    this.statusCode = 404;
-    this.message = "Could not create company";
-    this.name = "CompaniesBadRequestError";
+    super("Could not create company");
+    this.name = this.constructor.name;
+  }
+}
+
+export class CompaniesBulkCreateBadRequestError extends CustomError {
+  statusCode = 404;
+  constructor() {
+    super("Could not create companies");
+    this.name = this.constructor.name;
+  }
+}
+
+export class CompaniesUpdateBadRequestError extends CustomError {
+  statusCode = 404;
+  constructor() {
+    super("Could not update company");
+    this.name = this.constructor.name;
+  }
+}
+
+export class CompaniesAddressBadRequestError extends CustomError {
+  statusCode = 404;
+  constructor() {
+    super("Could not create company address");
+    this.name = this.constructor.name;
   }
 }
 
 //
-export class CompanyAlreadyExistRequestError extends Error {
-  statusCode;
+export class CompanyAlreadyExistRequestError extends CustomError {
+  statusCode = 404;
   constructor() {
-    super();
-    this.statusCode = 404;
-    this.message = "Could not create company. It already exist";
-    this.name = "CompanyAlreadyExistRequestError";
+    super("Could not create company. It already exist");
+    this.name = this.constructor.name;
   }
 }
 
-export class CompaniesFilesBadRequestError extends Error {
-  statusCode;
+export class CompaniesFilesBadRequestError extends CustomError {
+  statusCode = 404;
   constructor() {
     super(`Image files are mandatory`);
-    this.statusCode = 404;
-    this.message = "Image files are mandatory";
-    this.name = "CompaniesFilesBadRequestError";
+    this.name = this.constructor.name;
   }
 }

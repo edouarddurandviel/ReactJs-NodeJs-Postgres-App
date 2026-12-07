@@ -1,9 +1,9 @@
-const { build } = require("esbuild");
-const { execSync } = require("child_process");
 
-const isProd = process.env.NODE_ENV === "Production";
+import { build } from "esbuild";
+import { execSync } from "node:child_process";
+import process from "node:process";
 
-// First: type-check using tsc
+// 1. TypeScript check
 try {
   execSync("tsc --noEmit", { stdio: "inherit" });
 } catch {
@@ -11,17 +11,54 @@ try {
   process.exit(1);
 }
 
-// Then: bundle with esbuild
-build({
-  entryPoints: ["./src/index.ts"],
-  bundle: true,
-  platform: "node",
-  target: "node24",
-  outfile: "dist/index.js",
-  sourcemap: !isProd,
-  minify: isProd,
-  external: ["express", "sharp"],
-  define: {
-    "process.env.NODE_ENV": `"${process.env.NODE_ENV}"`
-  }
-}).catch(() => process.exit(1));
+// 2. Build
+try {
+  await build({
+    entryPoints: ["./src/index.ts"],
+    outfile: "dist/index.js",
+
+    alias: {
+      "@src": "./src"
+    },
+
+    platform: "node",
+    target: "node20",
+    format: "esm",
+
+    bundle: true,
+
+    // Keep all npm packages external
+    packages: "external",
+
+    // Debugging: disable minification initially
+    minify: false,
+    treeShaking: true,
+
+    sourcemap: true,
+    legalComments: "eof",
+    splitting: false,
+    //charset: "utf8",
+
+    define: {
+      "process.env.NODE_ENV": '"production"'
+    },
+
+    banner: {
+      js: `
+        import { fileURLToPath } from "node:url";
+        import { dirname } from "node:path";
+
+        const __filename = fileURLToPath(import.meta.url);
+        const __dirname = dirname(__filename);
+      `
+    },
+
+    logLevel: "info",
+    metafile: true
+  });
+
+  console.log("Build successful");
+} catch (err) {
+  console.error("Build failed:", err);
+  process.exit(1);
+}

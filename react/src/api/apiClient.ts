@@ -23,7 +23,6 @@ export default async (props: {
     }),
   });
 
-  // try {
   const resp = await apiClient.request({
     url: await urlBuilder(props.path, props.params, props.query),
     method: props.method,
@@ -34,8 +33,4 @@ export default async (props: {
   });
 
   return resp;
-  // } catch (err: any) {
-   
-  //     return err;
-  // }
 };

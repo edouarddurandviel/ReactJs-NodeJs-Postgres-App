@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import * as userSchemas from "@src/_joiSchemas/users";
-import { errorManagement, handleErrors } from "@src/_lib/server";
+import { handleErrors } from "@src/_lib/server";
 import UserController from "@src/services/user";
 import { sessionToken } from "@src/middleware/sessionToken";
 
@@ -15,7 +15,6 @@ export default () => {
 
   router.post("/login", async (req: Request, res: Response) => {
     try {
-
       const user = await userSchemas.userAuth.validateAsync(req.body);
 
       const maxAge = 7 * 24 * 60 * 60 * 1000;
@@ -47,7 +46,7 @@ export default () => {
     }
   });
 
-   router.get("/session", sessionToken, async (req: Request, res: Response) => {
+  router.get("/session", sessionToken, async (req: Request, res: Response) => {
     try {
       res.status(200).json({ err: false });
     } catch (error: any) {

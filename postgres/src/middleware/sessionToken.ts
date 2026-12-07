@@ -1,5 +1,5 @@
 import { RequestHandler } from "express";
-import * as jwt from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import * as userActions from "@src/services/user/actions";
 import { Token } from "@src/models/token";
 
@@ -14,10 +14,11 @@ export const sessionToken: RequestHandler = async (
       if (secret) {
         const decode = (await jwt.verify(req.cookies.jwt, secret)) as any;
         if (decode) {
-          // could be a shorter generated token or in that case a hidden sessionId 
+          // could be a shorter generated token or in that case a hidden sessionId
           const user = (await userActions.getUserTokenWithId(decode.Session_Id)) as Token;
           if (user) {
             req.User_Id = user.id;
+
             next();
           } else {
             throw "No User found";

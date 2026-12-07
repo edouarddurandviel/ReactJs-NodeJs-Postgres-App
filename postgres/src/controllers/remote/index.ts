@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import CompanyController from "@src/services/company";
-import {remoteAccessCors} from "@src/middleware/remoteAccess";
+import { remoteAccessCors } from "@src/middleware/remoteAccess";
 import { ExtendedRequest } from "../../_interfaces/requests";
 
 export default () => {

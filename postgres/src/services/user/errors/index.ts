@@ -10,7 +10,7 @@ export class UsersNotFoundError extends Error {
   statusCode = 404;
   constructor() {
     super();
-    this.message = `Users not found`
+    this.message = `Users not found`;
     this.name = "UsersNotFoundError";
   }
 }
@@ -19,7 +19,7 @@ export class UserTokenNotFoundError extends Error {
   statusCode = 404;
   constructor() {
     super();
-    this.message = `User token not found`
+    this.message = `User token not found`;
     this.name = "UserTokenNotFoundError";
   }
 }
@@ -28,7 +28,7 @@ export class UserBadRequestError extends Error {
   statusCode = 400;
   constructor() {
     super();
-    this.message = `Bad Request: could not create user`
+    this.message = `Bad Request: could not create user`;
     this.name = "UserBadRequestError";
   }
 }

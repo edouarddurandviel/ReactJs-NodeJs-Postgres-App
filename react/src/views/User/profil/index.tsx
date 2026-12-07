@@ -16,29 +16,31 @@ import { ReactHookForm, RHFInputField } from "../../../components/RHF";
 import Selector from "../../../components/Selector";
 import { LoadingButton, Meta } from "../../../components";
 
-const Index = ({ profil, dispatch }: UserProps) => {
-  const appDispatch = useDispatch<ThunkDispatch<RootState, undefined, AnyAction>>();
-  const [open, setOpen] = useState<boolean>(false);
+const Index = ({ 
+  // profil, dispatch 
+}: UserProps) => {
+  // const appDispatch = useDispatch<ThunkDispatch<RootState, undefined, AnyAction>>();
+  // const [open, setOpen] = useState<boolean>(false);
 
   const submitProfil = (values: any) => {
     // userId from incoming user list
-    appDispatch(
-      actions.user.addProfilThunk({
-        params: {
-          userId: "69943794ffc1d6220bd5e7c1",
-        },
-        data: values,
-      }),
-    );
+    // appDispatch(
+    //   actions.user.addProfilThunk({
+    //     params: {
+    //       userId: "69943794ffc1d6220bd5e7c1",
+    //     },
+    //     data: values,
+    //   }),
+    // );
   };
 
   // const closeModal = useCallback(() => {
   //   dispatch(actions.user.reset(["profil"]));
   // }, [profil]);
 
-  useEffect(() => {
-    profil && profil.data ? setOpen(true) : setOpen(false);
-  }, [profil]);
+  // useEffect(() => {
+  //   profil && profil.data ? setOpen(true) : setOpen(false);
+  // }, [profil]);
 
   const meta = {
     title: "Profil",

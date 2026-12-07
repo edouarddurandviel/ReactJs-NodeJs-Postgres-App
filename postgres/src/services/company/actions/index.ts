@@ -9,21 +9,29 @@ import {
   findOrCreate,
   create
 } from "@src/_lib/sequelize/modelStatic";
-import { sequelizeError } from "@src/_lib/sequelize/sequelize";
 import {
   CompaniesBadRequestError,
   ComapniesNotFoundError,
   ComapnyNotFoundError,
   ComapnyDeleteError,
-  CompanyAlreadyExistRequestError
+  CompanyAlreadyExistRequestError,
+  CompaniesUpdateBadRequestError,
+  CompaniesAddressBadRequestError,
+  CompaniesBulkCreateBadRequestError
 } from "../errors";
+import { CompanyAddress } from "@src/models/companyaddress";
 
 // findOne() OR findOne<Company>()
 //////////////////////////////////
 
 export const getAllCompanies = async () => {
   const companies: Company[] = await findAll("Company", {
-    include: ["addresses"]
+    include: [
+      {
+        model: CompanyAddress,
+        as: "addresses"
+      }
+    ]
   });
 
   if (!companies) throw new ComapniesNotFoundError();
@@ -48,79 +56,75 @@ export const findOrcreateOneCompany = async (data: Company) => {
   });
 
   if (!created) throw new CompanyAlreadyExistRequestError();
-  if (!company) throw new CompaniesBadRequestError();
 
   return company;
 };
 
 export const createOneCompanyAddress = async (companyId: number, data: Address) => {
-   try {
-    const company: Company | null = await findOne<Company>("Company", {
-      where: {
-        id: companyId
-      }
-    });
+  const company: Company | null = await findOne<Company>("Company", {
+    where: {
+      id: companyId
+    }
+  });
 
-    if (company) await company.createAddress({ ...data });
-  } catch (err: any) {
-    console.log(err)
-    return sequelizeError(err);
+  if (company) {
+    const addr = await company.createAddress({ ...data });
+    if (!addr) throw new CompaniesAddressBadRequestError();
   }
+
+  return company;
 };
 
 export const deleteOneCompanyAddress = async (companyId: number, addressId: number) => {
-  try {
-    const result = await destroy("CompanyAddress", {
-      where: {
-        id: addressId,
-        Company_Id: companyId
-      }
-    });
-    return result;
-  } catch (err: any) {
-    return sequelizeError(err);
-  }
+  const result = await destroy("CompanyAddress", {
+    where: {
+      id: addressId,
+      Company_Id: companyId
+    }
+  });
+
+  if (result === 0) throw new ComapnyDeleteError("Company address could not be deleted");
+
+  return result;
 };
 
 export const destroyOneCompany = async (companyId: number) => {
-  try {
-    const result: Company | null = await findOne("Company", {
-      where: {
-        id: companyId
-      }
-    });
-    if (result) await result.destroy();
+  const company: Company | null = await findOne("Company", {
+    where: {
+      id: companyId
+    }
+  });
 
-    return result;
-  } catch (err: any) {
-    return sequelizeError(err);
+  if (!company) throw new ComapniesNotFoundError();
+
+  if (company) {
+    await company.destroy();
   }
+
+  return company;
 };
 
 export const insertManyCompanies = async (data: CreateManyCompanies) => {
-  try {
-    const companies: Company[] = await bulkCreate("Company", [...data]);
-    return companies;
-  } catch (err: any) {
-    return sequelizeError(err);
-  }
+  const companies: Company[] = await bulkCreate("Company", [...data]);
+
+  if (!companies) throw new CompaniesBulkCreateBadRequestError();
+
+  return companies;
 };
 
 export const replaceOneCompany = async (companyId: number, data: CreateCompany) => {
-  try {
-    const response = await update(
-      "Company",
-      { ...data },
-      {
-        where: { id: companyId },
-        returning: true
-      }
-    );
+  const [success, document] = await update(
+    "Company",
+    { ...data },
+    {
+      where: { id: companyId },
+      returning: true
+    }
+  );
 
-    return response;
-  } catch (err: any) {
-    return sequelizeError(err);
-  }
+  if (success === 0) throw new CompaniesUpdateBadRequestError();
+
+  return document;
 };
 
 export const getOneCompany = async (companyId: number) => {
@@ -136,37 +140,30 @@ export const getOneCompany = async (companyId: number) => {
 };
 
 export const updateOneCompany = async (companyId: number, data: CreateCompany) => {
-  try {
-    const document = await update<Company>(
-      "Company",
-      { ...data },
-      {
-        where: {
-          id: companyId
-        },
-        returning: true
-      }
-    );
+  const [success, document] = await update<Company>(
+    "Company",
+    { ...data },
+    {
+      where: {
+        id: companyId
+      },
+      returning: true
+    }
+  );
 
-    if (document[0] === 0) throw new CompaniesBadRequestError();
+  if (success === 0) throw new CompaniesUpdateBadRequestError();
 
-    return document[1];
-  } catch (err: any) {
-    return sequelizeError(err);
-  }
+  return document;
 };
 
 export const deleteOneCompany = async (companyId: string) => {
-  try {
-    const document = await destroy("Company", {
-      where: {
-        id: companyId
-      }
-    });
-    if (document === 0) throw new ComapnyDeleteError();
+  const document = await destroy("Company", {
+    where: {
+      id: companyId
+    }
+  });
 
-    return document;
-  } catch (err: any) {
-    return sequelizeError(err);
-  }
+  if (document === 0) throw new ComapnyDeleteError("Company could not be deleted");
+
+  return document;
 };

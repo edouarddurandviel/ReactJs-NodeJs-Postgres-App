@@ -13,7 +13,8 @@ import {
   HasManyRemoveAssociationsMixin,
   HasManyHasAssociationMixin,
   HasManyHasAssociationsMixin,
-  HasManyCountAssociationsMixin
+  HasManyCountAssociationsMixin,
+  Sequelize
 } from "sequelize";
 import { CompanyAddress } from "./companyaddress";
 
@@ -36,8 +37,8 @@ export class Company extends Model<InferAttributes<Company>, InferCreationAttrib
 
   declare createAddress: HasManyCreateAssociationMixin<CompanyAddress, "Company_Id">;
 
-  static associate(models: any) {
-    Company.hasMany(models.CompanyAddress, {
+  static associate(db: any) {
+    Company.hasMany(db.CompanyAddress, {
       as: "addresses",
       foreignKey: "Company_Id",
       onDelete: "CASCADE",
@@ -46,7 +47,7 @@ export class Company extends Model<InferAttributes<Company>, InferCreationAttrib
   }
 }
 
-export default (sequelize: any) => {
+export const initCompany = (sequelize: Sequelize) => {
   Company.init(
     {
       id: {

@@ -9,7 +9,7 @@ export const fullCompany = Joi.object({
   owner: textSchema
 });
 
-export const singleFile = Joi.object();
+export const singleFile = Joi.object<Express.Multer.File>();
 
 export const updateCompany = Joi.object({
   name: Joi.string().required(),

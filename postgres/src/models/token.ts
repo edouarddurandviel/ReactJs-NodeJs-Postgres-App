@@ -5,24 +5,26 @@ import {
   InferAttributes,
   InferCreationAttributes,
   CreationOptional,
-  Association
+  Association,
+  ForeignKey
 } from "sequelize";
+import { User } from "./user";
 
 export class Token extends Model<InferAttributes<Token>, InferCreationAttributes<Token>> {
   declare id: CreationOptional<number>;
   declare token: string;
-  declare User_Id: number;
+  declare User_Id: ForeignKey<User["id"]>;
 
-  static associate(models: any) {
+  static associate(db: any) {
     // foreign key defined in Token
-    Token.belongsTo(models.User, {
+    Token.belongsTo(db.User, {
       foreignKey: "User_Id",
       as: "userToken"
     });
   }
 }
 
-export default (sequelize: any) => {
+export const initToken = (sequelize: Sequelize) => {
   Token.init(
     {
       id: {

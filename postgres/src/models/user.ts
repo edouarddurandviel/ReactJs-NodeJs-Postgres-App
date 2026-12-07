@@ -6,6 +6,7 @@ import {
   CreationOptional,
   HasOneGetAssociationMixin,
   HasOneSetAssociationMixin,
+  Sequelize
 } from "sequelize";
 import { Rights } from "./rights";
 import { Token } from "./token";
@@ -22,15 +23,15 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   declare setUserToken: HasOneSetAssociationMixin<Token, "User_Id">;
   declare getUserToken: HasOneGetAssociationMixin<Token>;
 
-  static associate(models: any) {
-    User.hasOne(models.Rights, {
+  static associate(db: any) {
+    User.hasOne(db.Rights, {
       foreignKey: "User_Id",
       as: "userRights",
       onDelete: "CASCADE",
       hooks: true
     });
 
-    User.hasOne(models.Token, {
+    User.hasOne(db.Token, {
       foreignKey: "User_Id",
       as: "userToken",
       onDelete: "CASCADE",
@@ -39,7 +40,7 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   }
 }
 
-export default (sequelize: any) => {
+export const initUser = (sequelize: Sequelize) => {
   User.init(
     {
       id: {

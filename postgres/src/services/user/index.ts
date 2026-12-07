@@ -2,7 +2,7 @@ import { Unauthorized } from "http-json-errors";
 import { CreateUser } from "@src/_interfaces/user";
 import * as userActions from "@src/services/user/actions";
 import { argon2Sync, randomBytes } from "node:crypto";
-import * as jwt from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { Rights } from "@src/models/rights";
 
 class UserController {

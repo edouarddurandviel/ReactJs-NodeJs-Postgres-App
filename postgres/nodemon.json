@@ -1,0 +1,9 @@
+{
+  "watch": ["src"],
+  "ext": "ts,json",
+  "ignore": ["dist", "node_modules"],
+  "exec": "ts-node -r tsconfig-paths/register index.ts",
+  "signal": "SIGTERM",
+  "delay": "300ms",
+  "exitcrash": false
+}

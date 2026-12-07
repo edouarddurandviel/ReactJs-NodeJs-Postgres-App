@@ -4,13 +4,13 @@ export default {
     port: process.env.POSTGRES_PORT,
     db: process.env.POSTGRES_DB,
     user: process.env.POSTGRES_USER,
-    password: process.env.POSTGRES_PW
+    password: process.env.POSTGRES_PASSWORD
   },
   google: {
     bucket: process.env.GOOGLE_CLOUD_STORAGE
   },
   minio: {
-    test: process.env.BUCKET,
+    bucket: process.env.BUCKET,
     port: process.env.MINIO_PORT,
     endPoint: process.env.MINIO_ENDPOINT,
     accessKey: process.env.MINIO_ACCESS_KEY,
