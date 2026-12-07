@@ -31,7 +31,7 @@ const Index = ({ dispatch, addUserLoading, users }: UserProps) => {
   const currentUser = useContext(UserContext);
     const contextValue = useMemo(
       () => ({
-        ...(currentUser && currentUser.loggedUser.perms.content.routes),
+        ...(currentUser && currentUser.loggedUser.perms.content)
       }),
       [currentUser],
     );
@@ -62,7 +62,10 @@ const Index = ({ dispatch, addUserLoading, users }: UserProps) => {
 
 
   const handleRights = (args: any) => {
-    if (args) setUserRights(args);
+    if (args) setUserRights((prevState: any) => ({
+      ...prevState,
+      args
+    }));
   };
 
 
@@ -81,20 +84,15 @@ const Index = ({ dispatch, addUserLoading, users }: UserProps) => {
           users.length > 0 &&
           users.map((user) => {
             return (
-              <UserList
-                key={user._id}
-                onClick={() => {
-                  handleRights(contextValue ?? null);
-                }}
-              >
+              <UserList key={user._id}>
                 {user.email} -{" "}
                 <UserDate>
                   {formatFrDate(user.createdAt!).date}
-                  {user.user_rights && contextValue.length > 0 && (
+                  {contextValue && (
                     <Button
                       content="select"
                       onClick={() => {
-                        handleRights(user.user_rights ?? null);
+                        handleRights(contextValue ?? null);
                       }}
                     />
                   )}
@@ -168,18 +166,17 @@ const Index = ({ dispatch, addUserLoading, users }: UserProps) => {
           {({ resetForm, handleChange, handleBlur, handleSubmit }) => (
             <Form onSubmit={handleSubmit}>
               <BthForm>
-                {userRights &&
-                  userRights.map((route: any) => (
+                 {userRights && Object.entries(userRights).map(([key, value]) => (
                     <Input
                       name="checked"
-                      id={route.id}
-                      label={route.name}
+                      id={key}
+                      label={key}
                       type="checkbox"
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      value={JSON.stringify(route)}
-                    />
-                ))}
+                      value={JSON.stringify(value)}
+                    />))
+                  }
               <BthForm>
                 <LoadingButton type="submit" content={"Submit"} />
               </BthForm>
@@ -194,10 +191,8 @@ const Index = ({ dispatch, addUserLoading, users }: UserProps) => {
             </Form>
           )}
         </Formik>
-        {userRights &&
-          userRights.map((route: any) => (
-            <div key={route.id}>
-              {route.name} : {route.rights.edit && "edit"} {route.rights.read && "read"}
+          {userRights && Object.entries(userRights).map(([key, value]: any[]) => (
+            <div key={key}>{key} : {value.edit && "edit"} {value.read && "read"}
             </div>
           ))}
       </RightColumn>

@@ -28,6 +28,7 @@ const Index = ({ dispatch, user, error }: LayoutProps) => {
     }
   }, [user]);
 
+
   return (
     <UserContext value={user}>
       <PLaceHolder>
