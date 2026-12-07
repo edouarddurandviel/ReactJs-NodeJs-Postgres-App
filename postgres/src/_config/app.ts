@@ -6,7 +6,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import RateLimit from "express-rate-limit";
 import path from "node:path";
-import { downloadImagesStream } from '@src/middleware/downloadImagesStream';
+import { downloadImagesStream } from "@src/middleware/downloadImagesStream";
 import { sessionToken } from "@src/middleware/sessionToken";
 import { pinoHttpLogger } from "@src/middleware/pinoHttpLogger";
 import { isEcmaScript, isEnv } from "@src/_utils/isEnv";
@@ -56,8 +56,6 @@ app.use(
 );
 
 //app.use(pinoHttpLogger);
-
-
 
 const requestsLimiter = RateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute

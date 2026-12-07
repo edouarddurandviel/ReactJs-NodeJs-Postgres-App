@@ -27,8 +27,10 @@ export const wsSchema = Joi.string().required();
 export const remoteSchema = Joi.string().required();
 export const downloadsSchema = Joi.string().required();
 
-export const serverSchema = Joi.object().keys({
+export const serverSchema = Joi.object()
+  .keys({
     origin: Joi.number().required(),
     domain: Joi.string().required(),
     apiPort: Joi.number().required()
-}).required()
+  })
+  .required();

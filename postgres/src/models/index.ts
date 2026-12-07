@@ -31,9 +31,8 @@ export default {
 
     const sequelize = new Sequelize(config.database, config.username, config.password, config);
 
-    if (sequelize) 
-      sequelize.authenticate();
-      sequelize.sync();
+    if (sequelize) sequelize.authenticate();
+    sequelize.sync();
 
     // initialize models
     initUser(sequelize);

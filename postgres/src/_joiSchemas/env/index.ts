@@ -42,7 +42,7 @@ export const downloadsValidate = downloadsSchema.validate({
   domains: process.env.DOWNLOAD_AUTHORIZED_DOMAINS
 });
 
-export const serverValidate = serverSchema.validate({
+export const serverValidated = serverSchema.validate({
   origin: process.env.REACT_API_PORT,
   domain: process.env.DOMAIN_URL,
   apiPort: process.env.PORT,

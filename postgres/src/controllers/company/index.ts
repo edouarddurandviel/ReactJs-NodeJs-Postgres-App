@@ -65,7 +65,9 @@ export default () => {
     async (req: ExtendedRequest, res: Response) => {
       try {
         const data = await companySchemas.updateCompany.validateAsync(req.body);
-        const companyId = await generalSchemas.numberSchema.validateAsync(Number(req.params.companyId));
+        const companyId = await generalSchemas.numberSchema.validateAsync(
+          Number(req.params.companyId)
+        );
 
         await companyServices.updateOneCompany(companyId, data, req.file);
 
