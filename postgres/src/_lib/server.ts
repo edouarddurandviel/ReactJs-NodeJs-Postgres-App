@@ -60,21 +60,6 @@ export const handleError = async (res: any, error: any) => {
   });
 };
 
-// Normalize .env port into a number, string, or false
-export const normalizePort = (portValue: string) => {
-  const port = Number(portValue);
-
-  if (isNaN(port)) {
-    return portValue;
-  }
-
-  if (port >= 0) {
-    return port;
-  }
-
-  return false;
-};
-
 // Event listener for HTTP server "error" event
 export const onErrorEvent = (error: NodeJS.ErrnoException, port: number | string | false) => {
   if (error.syscall !== "listen") {
