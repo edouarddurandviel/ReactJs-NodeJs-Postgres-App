@@ -69,7 +69,6 @@ export default () => {
           Number(req.params.companyId)
         );
 
-
         await companyServices.updateOneCompany(companyId, data, req.file);
 
         companySockets.reloadCompanies(res);

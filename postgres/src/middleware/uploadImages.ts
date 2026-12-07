@@ -4,9 +4,8 @@ import multer from "multer";
 const timestamp = Date.now();
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-
     fs.mkdirSync(`uploads/${timestamp}`);
-    
+
     cb(null, `uploads/${timestamp}`);
   },
 

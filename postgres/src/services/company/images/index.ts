@@ -17,14 +17,20 @@ export const saveImageResizedFile = async (
   //   fs.rmSync(path.join(targetFolder, outputFileName));
   // }
 
-  const resizedImage = await resizeImage(file.path, width, height, file.destination, outputFileName);
+  const resizedImage = await resizeImage(
+    file.path,
+    width,
+    height,
+    file.destination,
+    outputFileName
+  );
 
   return resizedImage;
 };
 
 export const deleteSessionFile = (file: any) => {
   if (file && fs.existsSync(file.path)) {
-    fs.rmSync(file.destination, {recursive: true});
+    fs.rmSync(file.destination, { recursive: true });
   }
 };
 
