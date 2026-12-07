@@ -2,22 +2,18 @@ import "dotenv/config";
 import http from "http";
 import app from "@src/_config/app";
 import socketIo from "@src/_lib/socketio";
-import { onErrorEvent, normalizePort, shutDown } from "@src/_lib/server";
+import { onErrorEvent, shutDown } from "@src/_lib/server";
 import v1Routes from "@src/api/v1";
 import sequelizeService from "@src/models";
 import { logger } from "@src/_config/logger";
-import { serverValidate } from "@src/_joiSchemas/env";
+import { serverValidated } from "@src/_joiSchemas/env";
 import minioService from "./_lib/minio";
 
-// const origin = process.env.REACT_API_PORT;
-// const domain = process.env.DOMAIN_URL;
-// const apiPort = process.env.PORT;
-
-const serverEnv = serverValidate.value
+const serverEnv = serverValidated.value;
 
 // Information comming from .env shall be normalized
-// in that case converted to a Number.
-const port = normalizePort(serverEnv.apiPort || "3000");
+// Joi verification and validation.
+const port = serverEnv.apiPort || "3000";
 app.set("port", port);
 
 // Create HTTP server.
@@ -39,8 +35,7 @@ const io = socketIo.init(server, {
 });
 
 sequelizeService.sync();
-minioService.sync()
-
+minioService.sync();
 
 app.use(v1Routes(io));
 
@@ -54,10 +49,12 @@ server.on("error", (error: Error) => {
 });
 
 server.on("listening", () => {
-  const servAddr = server.address();
-  if (servAddr) {
+  const servAddress = server.address();
+  if (servAddress) {
     const servAddrObject =
-      typeof servAddr === "object" ? { port: servAddr.port, host: servAddr.address } : servAddr;
+      typeof servAddress === "object"
+        ? { port: servAddress.port, host: servAddress.address }
+        : servAddress;
     logger.info(
       {
         host: typeof servAddrObject === "object" && servAddrObject.host,
@@ -70,11 +67,11 @@ server.on("listening", () => {
   }
 });
 
-process.on("SIGTERM", (signal) => {
+process.on("SIGTERM", signal => {
   shutDown(signal, server);
 });
 
-process.on("SIGINT", (signal) => {
+process.on("SIGINT", signal => {
   shutDown(signal, server);
 });
 
