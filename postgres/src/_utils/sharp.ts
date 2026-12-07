@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import path from "node:path";
 
 export const resizeImage = async (
   filePath: string,
@@ -9,10 +10,10 @@ export const resizeImage = async (
 ) => {
   const image = await sharp(filePath);
   const resized = await image.resize(width, height);
-  const info = await resized.toFile(`${targetFolder}/${outputFileName}`);
+  const info = await resized.toFile(path.join(targetFolder, outputFileName));
 
   return {
-    outputFileName: `${width}x${height}/${outputFileName}`,
+    outputFileName,
     info
   };
 };

@@ -9,7 +9,7 @@ export const bucketExists = async (bucket: string) => {
     return `MiniIO ${bucket} exsists !`;
   } else {
     await init.makeBucket(bucket, "us-east-1");
-    return `MiniIO Bucket ${bucket} created in "us-east-1".`;
+    return `Make bucket ${bucket} created in "us-east-1".`;
   }
 };
 
@@ -42,7 +42,7 @@ export const getObject = async (bucketName: string, objectName: string) => {
   const init = minio.sync()
   const result = await init.getObject(bucketName, objectName);
 
-  if (!result) throw "Could not find Object";
+  if (!result) throw "Get could not find object";
 
   return result;
 };
@@ -51,7 +51,7 @@ export const statObject = async (bucketName: string, objectName: string) => {
   const init = minio.sync()
   const itemStat = await init.statObject(bucketName, objectName);
 
-  if (!itemStat) throw "Could not find Object";
+  if (!itemStat) throw "Stat could not find object";
 
   return itemStat;
 };
@@ -69,7 +69,7 @@ export const putObject = async (bucketName: string, fileName: string, downloadFi
     metaData
   );
 
-  if (!uploadedInfo) throw "Could not upload Object";
+  if (!uploadedInfo) throw "Put could not upload object";
 
   return uploadedInfo;
 };
@@ -123,7 +123,7 @@ export const removeObject = async (bucketName: string, objectName: string) => {
   const init = minio.sync()
   const result = (await init.removeObject(bucketName, objectName)) as unknown as boolean;
 
-  if (result) throw "Could not remove Object";
+  if (result) throw "Remove could not delete object";
 
   return result;
 };

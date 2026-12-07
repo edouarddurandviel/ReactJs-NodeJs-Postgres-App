@@ -79,7 +79,7 @@ app.use(
 );
 
 // Serve images from mini.io
-app.use("/uploads-stream/300x200/:imgPath", sessionToken, downloadImagesStream);
+app.use("/uploads-stream", sessionToken, downloadImagesStream);
 
 app.use(bodyParser.json());
 app.use(morgan("dev"));

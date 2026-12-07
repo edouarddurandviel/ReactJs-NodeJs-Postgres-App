@@ -38,7 +38,7 @@ class CompanyController {
       const createdFile = await saveImageResizedFile(file, 300, 200);
       company.imgpath = createdFile.outputFileName;
 
-      await putObject("companies", file);
+      await putObject("companies", file.filename, file.path, file.size);
     }
 
     await companyActions.findOrcreateOneCompany(company);
@@ -54,12 +54,16 @@ class CompanyController {
     file?: Express.Multer.File
   ) {
     if (file) {
-      const company = await companyActions.getOneCompany(companyId);
       const createdFile = await saveImageResizedFile(file, 300, 200);
-      company.imgpath = createdFile.outputFileName;
+      data.imgpath = `300x200/${createdFile.outputFileName}`;
 
-      await putObject("companies", file);
+      Promise.all([
+        await putObject("companies", file.filename, file.path, file.size),
+        await putObject("companies", data.imgpath, file.path, createdFile.info.size)
+      ])
+     
     }
+
     await companyActions.updateOneCompany(companyId, data);
   }
 

@@ -1,12 +1,17 @@
+import fs from "node:fs";
 import multer from "multer";
 
+const timestamp = Date.now();
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/");
+
+    fs.mkdirSync(`uploads/${timestamp}`);
+    
+    cb(null, `uploads/${timestamp}`);
   },
 
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const uniqueSuffix = timestamp + "-" + Math.round(Math.random() * 1e9);
 
     cb(null, file.fieldname + "-" + uniqueSuffix + ".jpg");
   }

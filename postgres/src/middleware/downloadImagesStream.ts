@@ -9,8 +9,8 @@ export const downloadImagesStream: RequestHandler = async (
 ) => {
   try {
     const imgPath = req.query.imgPath as string;
-    const imgStream = await getObject("companies", imgPath.toString());
-    const stat = await statObject("companies", imgPath.toString());
+    const imgStream = await getObject("companies", imgPath);
+    const stat = await statObject("companies", imgPath);
 
     res.setHeader("Content-Type", stat.metaData["content-type"] || "application/octet-stream");
     res.setHeader("Content-Length", stat.size);
