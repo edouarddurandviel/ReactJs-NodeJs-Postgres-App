@@ -48,11 +48,14 @@ class CompanyController {
     await companyActions.createOneCompanyAddress(companyId, address);
   }
 
-  public async updateOneCompany(companyId: number, data: CreateCompany, file?: Express.Multer.File) {
+  public async updateOneCompany(
+    companyId: number,
+    data: CreateCompany,
+    file?: Express.Multer.File
+  ) {
     if (file) {
       const company = await companyActions.getOneCompany(companyId);
       const createdFile = await saveImageResizedFile(file, 300, 200);
-      console.log(createdFile.outputFileName)
       company.imgpath = createdFile.outputFileName;
 
       await putObject("companies", file);

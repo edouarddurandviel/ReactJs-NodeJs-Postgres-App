@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import minio from "@src/_lib/minio";
 
-const minioClient = minio.instance();
 
 export const bucketExists = async (bucket: string) => {
-  const exists = await minioClient.bucketExists(bucket);
+  const init = minio.sync()
+  const exists = await init.bucketExists(bucket);
   if (exists) {
     return `MiniIO ${bucket} exsists !`;
   } else {
-    await minioClient.makeBucket(bucket, "us-east-1");
+    await init.makeBucket(bucket, "us-east-1");
     return `MiniIO Bucket ${bucket} created in "us-east-1".`;
   }
 };
@@ -25,7 +25,8 @@ export const fPutObject = async (
     example: 5678
   };
 
-  const uploadedInfo = await minioClient.fPutObject(
+  const init = minio.sync()
+  const uploadedInfo = await init.fPutObject(
     bucket,
     destinationObject,
     sourceFile,
@@ -38,7 +39,8 @@ export const fPutObject = async (
 };
 
 export const getObject = async (bucketName: string, objectName: string) => {
-  const result = await minioClient.getObject(bucketName, objectName);
+  const init = minio.sync()
+  const result = await init.getObject(bucketName, objectName);
 
   if (!result) throw "Could not find Object";
 
@@ -46,22 +48,24 @@ export const getObject = async (bucketName: string, objectName: string) => {
 };
 
 export const statObject = async (bucketName: string, objectName: string) => {
-  const itemStat = await minioClient.statObject(bucketName, objectName);
+  const init = minio.sync()
+  const itemStat = await init.statObject(bucketName, objectName);
 
   if (!itemStat) throw "Could not find Object";
 
   return itemStat;
 };
 
-export const putObject = async (bucketName: string, file: Express.Multer.File) => {
-  const fileStream = fs.createReadStream(file.path, { highWaterMark: 1024 * 1024 });
+export const putObject = async (bucketName: string, fileName: string, downloadFilePath: string, fileSize: number) => {
+  const fileStream = fs.createReadStream(downloadFilePath, { highWaterMark: 1024 * 1024 });
   const metaData = { "Content-Type": "image/jpg" };
 
-  const uploadedInfo = await minioClient.putObject(
+  const init = minio.sync()
+  const uploadedInfo = await init.putObject(
     bucketName,
-    file.filename,
+    fileName,
     fileStream,
-    file.size,
+    fileSize,
     metaData
   );
 
@@ -93,14 +97,15 @@ export const putObjectRetentionCompliance = async (
     return expirationDate.toISOString();
   };
 
-  await minioClient.putObjectRetention(bucketName, objectName, {
+  const init = minio.sync()
+  await init.putObjectRetention(bucketName, objectName, {
     mode: mode,
     retainUntilDate: retainUntilDate(numberOfDays),
     versionId: versionId
   });
 
   // verification
-  const retentionInfo = await minioClient.getObjectRetention(bucketName, objectName, {
+  const retentionInfo = await init.getObjectRetention(bucketName, objectName, {
     versionId: versionId
   });
 
@@ -108,13 +113,15 @@ export const putObjectRetentionCompliance = async (
 };
 
 export const copyObject = async (source: any, dest: any) => {
-  const copyResult = await minioClient.copyObject(source, dest);
+  const init = minio.sync()
+  const copyResult = await init.copyObject(source, dest);
 
   return copyResult;
 };
 
 export const removeObject = async (bucketName: string, objectName: string) => {
-  const result = (await minioClient.removeObject(bucketName, objectName)) as unknown as boolean;
+  const init = minio.sync()
+  const result = (await init.removeObject(bucketName, objectName)) as unknown as boolean;
 
   if (result) throw "Could not remove Object";
 

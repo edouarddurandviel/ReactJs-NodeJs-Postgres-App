@@ -69,6 +69,7 @@ export default () => {
           Number(req.params.companyId)
         );
 
+
         await companyServices.updateOneCompany(companyId, data, req.file);
 
         companySockets.reloadCompanies(res);
@@ -77,7 +78,7 @@ export default () => {
       } catch (error: any) {
         handleErrors(res, error);
       } finally {
-        filesManagement.deleteFileSession(req.file);
+        filesManagement.deleteSessionFile(req.file);
       }
     }
   );
