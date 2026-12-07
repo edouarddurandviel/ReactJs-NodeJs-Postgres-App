@@ -1,4 +1,3 @@
-
 import fs from "node:fs";
 import minio from "@src/_lib/minio";
 
@@ -39,15 +38,11 @@ export const fPutObject = async (
 };
 
 export const getObject = async (bucketName: string, objectName: string) => {
- const result = await minioClient.getObject(bucketName, objectName);
-
- console.log(result)
-
+  const result = await minioClient.getObject(bucketName, objectName);
 
   if (!result) throw "Could not find Object";
 
   return result;
-  
 };
 
 export const statObject = async (bucketName: string, objectName: string) => {
@@ -113,7 +108,6 @@ export const putObjectRetentionCompliance = async (
 };
 
 export const copyObject = async (source: any, dest: any) => {
-
   const copyResult = await minioClient.copyObject(source, dest);
 
   return copyResult;
