@@ -3,7 +3,7 @@ import * as companyActions from "@src/services/company/actions";
 import path from "node:path";
 import { open } from "fs/promises";
 import { saveImageResizedFile } from "./images";
-import { putObject } from "@src/services/minio";
+import { putObject, removeObject } from "@src/services/minio";
 import { Company } from "@src/models/company";
 // import eventEmitter from "@libs/eventEmitter";
 // import emitter from "@services/company/emitters/company";
@@ -54,12 +54,18 @@ class CompanyController {
     file?: Express.Multer.File
   ) {
     if (file) {
+      const company = await companyActions.getOneCompany(companyId);
       const createdFile = await saveImageResizedFile(file, 300, 200);
       data.imgpath = `300x200/${createdFile.outputFileName}`;
 
       Promise.all([
         await putObject("companies", file.filename, file.path, file.size),
         await putObject("companies", data.imgpath, `${file.destination}/${createdFile.outputFileName}`, createdFile.info.size)
+      ]);
+
+      Promise.all([
+        await removeObject("companies", company.imgpath.slice(8)),
+        await removeObject("companies", company.imgpath)
       ]);
     }
 
