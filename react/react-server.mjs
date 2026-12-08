@@ -32,18 +32,22 @@ app.use((req, res, next) => {
         baseUri: ["'none'"],
         frameAncestors: ["'none'"],
         formAction: ["'self'"],
-        styleSrc: [
-          "'self'",
-          (_req, res) => `'nonce-${res.locals.nonce}'`,
-        ],
+        // styleSrc: [
+        //   "'self'",
+        //   (_req, res) => `'nonce-${res.locals.nonce}'`,
+        // ],
         imgSrc: [
           "'self'", 
           "data:",
           "http://localhost:3000",
           "http://127.0.0.1:3000",
         ],
-        fontSrc: ["'self'"],
-        connectSrc: ["'self'", "http://localhost:8080", "ws://localhost:3000", "ws://localhost:8080"], // change in production mode
+        fontSrc: [ 
+          "'self'", 
+          "data:",
+          "http://localhost:3000",
+          "http://127.0.0.1:3000"],
+        connectSrc: ["'self'", "http://localhost:3000", "ws://localhost:3000", "ws://localhost:8080"], 
       },
     },
   }),
@@ -59,7 +63,7 @@ app.use((req, res, next) => {
 );
 
 
-// Servir index.html avec un nonce différent à chaque requête
+// allow new nonce for each page load
 app.get("/{*path}", async (req, res, next) => {
   try {
     const nonce = res.locals.nonce;
