@@ -4,6 +4,7 @@ import helmet from "helmet";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import cors from "cors";
 
 const app = express();
 const dist = path.resolve("dist");
@@ -14,6 +15,10 @@ app.use((req, res, next) => {
     res.locals.nonce = crypto.randomBytes(32).toString("base64");
     next();
   },
+  cors({
+      origin: `http://localhost:5173`, // Allow frontend origin
+      credentials: true
+  }),
   helmet({
     contentSecurityPolicy: {
       directives: {
@@ -27,10 +32,10 @@ app.use((req, res, next) => {
         baseUri: ["'none'"],
         frameAncestors: ["'none'"],
         formAction: ["'self'"],
-        // styleSrc: [
-        //   "'self'",
-        //   (_req, res) => `'nonce-${res.locals.nonce}'`,
-        // ],
+        styleSrc: [
+          "'self'",
+          (_req, res) => `'nonce-${res.locals.nonce}'`,
+        ],
         imgSrc: [
           "'self'", 
           "data:",
@@ -38,13 +43,12 @@ app.use((req, res, next) => {
           "http://127.0.0.1:3000",
         ],
         fontSrc: ["'self'"],
-        connectSrc: ["'self'", "http://localhost:3000", "ws://localhost:8080"], // change in production mode
+        connectSrc: ["'self'", "http://localhost:8080", "ws://localhost:3000", "ws://localhost:8080"], // change in production mode
       },
     },
   }),
   express.static(dist, {
-    maxAge: "1y",
-    immutable: true,
+    cacheControl: false,
     index: [reactIndexPath],
     setHeaders(res, filePath) {
       if (filePath.includes(`${path.sep}assets${path.sep}`)) {
@@ -69,7 +73,6 @@ app.get("/{*path}", async (req, res, next) => {
   }
 });
 
-const port = 5173;
-app.listen(port, () => {
-  console.log(`Serveur lancé sur http://localhost:${port}`);
+app.listen(5173, () => {
+  console.log(`Serveur lancé sur http://localhost:5173`);
 });
