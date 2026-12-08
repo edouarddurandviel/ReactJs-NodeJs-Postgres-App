@@ -34,6 +34,8 @@ export const fPutObject = async (
 
 export const getObject = async (bucketName: string, objectName: string) => {
   const init = minio.sync();
+  console.log(bucketName)
+  console.log(objectName)
   const result = await init.getObject(bucketName, objectName);
 
   if (!result) throw "Get could not find object";

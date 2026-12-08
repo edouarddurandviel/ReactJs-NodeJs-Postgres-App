@@ -2,63 +2,49 @@
 ARG NODE_VERSION=24.7.0
 
 # Backend base install and run dev
-FROM node:${NODE_VERSION}-alpine AS backend-deps
+FROM node:${NODE_VERSION}-alpine AS base
 WORKDIR /usr/src/app
-
 COPY package*.json ./
-
 RUN npm ci
 
-
-
-FROM backend-deps AS backend-dev
-ENV NODE_ENV=development
-
+FROM base AS dev
+ENV NODE_ENV=docker
 COPY . .
-
 EXPOSE 3000
 
 CMD ["npm", "run", "dev"]
 
 
 # Backend production build and expose throught ngnix conf port 80
-FROM backend-deps AS backend-build
+FROM base AS build
 ENV NODE_ENV=production
-
 COPY . .
+RUN npm run esbuild:prod
 
-RUN npm run build:esbuild
-
-
-
-FROM node:${NODE_VERSION}-alpine AS backend-prod-deps
-
+FROM node:${NODE_VERSION}-alpine AS prod
 WORKDIR /usr/src/app
-
 COPY package*.json ./
-
 RUN npm ci --omit=dev
 
 
 # -----------------------------------------------
 # 5. Production runtime
 # -----------------------------------------------
-FROM node:${NODE_VERSION}-alpine AS backend-production
-
+FROM node:${NODE_VERSION}-alpine AS prod
 WORKDIR /usr/src/app
 
 ENV NODE_ENV=production
 ENV PORT=3000
 
-COPY --from=backend-prod-deps --chown=node:node /usr/src/app/node_modules ./node_modules
-COPY --from=backend-build --chown=node:node /usr/src/app/dist ./dist
+COPY --from=prod --chown=node:node /usr/src/app/node_modules ./node_modules
+COPY --from=build --chown=node:node /usr/src/app/dist ./dist
 COPY --chown=node:node package*.json ./
 
 USER node
 
 EXPOSE 3000
 
-CMD ["npm", "run", "start:esbuild"]
+CMD ["npm", "run", "esbuild:start"]
 
 
 # docker compose up -d
