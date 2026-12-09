@@ -16,25 +16,22 @@ export const ItemList = styled.div`
 `;
 
 export const ItemListLeft = styled.div`
-  display: flex;
-  width: 70%;
+    display: flex;
+    height: 100%;
+    width: 70%;
 `;
 
 export const ItemListRight = styled.div`
   display: flex;
 `;
 
-export const SpanTitle = styled.div`
-  display: inline-block;
-  min-width: ${(100 / 3).toFixed(2)}%;
-`;
-
-export const SpanRef = styled.div`
-  display: inline-block;
-  min-width: ${(100 / 3).toFixed(2)}%;
-`;
-
-export const SpanIso = styled.div`
-  display: inline-block;
-  min-width: ${(100 / 3).toFixed(2)}%;
+export const SpanWidth = styled.div`
+  display: inline-flex;
+  height: 100%;
+  overflow: hidden;
+  justify-content: flex-start;
+  align-items: flex-start;
+  align-content: flex-start;
+  flex-direction: column;
+  min-width: ${(100 / 4).toFixed(2)}%;
 `;

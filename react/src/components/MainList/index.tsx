@@ -1,9 +1,10 @@
 import ButtonLink from "../ButtonLink";
 import type { Company } from "../../stores/company/interfaces";
-import { ItemList, ItemListLeft, ItemListRight, SpanIso, SpanTitle, SpanRef } from "./style";
+import { ItemList, ItemListRight } from "./style";
 import Button from "../Button";
 import { Image } from "../../components";
 import React from "react";
+import Row from "./list";
 
 const Index = ({ data, handleEditModal, handleDeleteItem }: MainListProps) => {
   const date = new Date(data.createdAt);
@@ -11,11 +12,14 @@ const Index = ({ data, handleEditModal, handleDeleteItem }: MainListProps) => {
 
   return (
     <ItemList key={data.id}>
-      <ItemListLeft>
-        <SpanTitle>{data.name}</SpanTitle>
-        {data.imgpath && <Image src={data.imgpath} alt={data.imgpath} width={150} height={100} />}
-
-        <SpanRef>
+      <Row>
+        <Row.Span>{data.name}</Row.Span>
+        {data.imgpath && (
+          <Row.Span>
+            <Image src={data.imgpath} alt={data.imgpath} width={150} height={100} />
+          </Row.Span>
+        )}
+        <Row.Span>
           {data.activity}{" "}
           {data.addresses &&
             data.addresses.map((e: any) => (
@@ -24,11 +28,11 @@ const Index = ({ data, handleEditModal, handleDeleteItem }: MainListProps) => {
                 <span>{e.city}</span>
               </React.Fragment>
             ))}
-        </SpanRef>
-        <SpanIso>
+        </Row.Span>
+        <Row.Span>
           {data.owner} - {date.toLocaleDateString()}
-        </SpanIso>
-      </ItemListLeft>
+        </Row.Span>
+      </Row>
 
       <ItemListRight>
         <Button
