@@ -25,6 +25,8 @@ export default () => {
       res.status(200).json({ err: false });
     } catch (error: any) {
       handleErrors(res, error);
+    } finally {
+        filesManagement.deleteSessionFile(req.file);
     }
   });
 

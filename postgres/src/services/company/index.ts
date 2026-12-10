@@ -39,6 +39,12 @@ class CompanyController {
       company.imgpath = createdFile.outputFileName;
 
       await putObject("companies", file.filename, file.path, file.size);
+      await putObject(
+        "companies",
+        company.imgpath,
+        `${file.destination}/${createdFile.outputFileName}`,
+        createdFile.info.size
+      );
     }
 
     await companyActions.findOrcreateOneCompany(company);
@@ -58,20 +64,16 @@ class CompanyController {
       const createdFile = await saveImageResizedFile(file, 300, 200);
       data.imgpath = `300x200/${createdFile.outputFileName}`;
 
-      Promise.all([
-        await putObject("companies", file.filename, file.path, file.size),
-        await putObject(
-          "companies",
-          data.imgpath,
-          `${file.destination}/${createdFile.outputFileName}`,
-          createdFile.info.size
-        )
-      ]);
+      await putObject("companies", file.filename, file.path, file.size);
+      await putObject(
+        "companies",
+        data.imgpath,
+        `${file.destination}/${createdFile.outputFileName}`,
+        createdFile.info.size
+      );
 
-      Promise.all([
-        await removeObject("companies", company.imgpath.slice(8)),
-        await removeObject("companies", company.imgpath)
-      ]);
+      await removeObject("companies", company.imgpath.slice(16));
+      await removeObject("companies", company.imgpath);
     }
 
     await companyActions.updateOneCompany(companyId, data);
@@ -86,7 +88,12 @@ class CompanyController {
   }
 
   public async deleteOneCompany(companyId: string) {
-    await companyActions.deleteOneCompany(companyId);
+    const company = await companyActions.getOneCompany(Number(companyId));
+
+    await removeObject("companies", company.imgpath.slice(16));
+    await removeObject("companies", company.imgpath);
+
+    await company.destroy();
   }
 
   public async getCompanyLogs() {
