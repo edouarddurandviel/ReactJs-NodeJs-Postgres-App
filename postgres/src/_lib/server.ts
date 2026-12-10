@@ -103,15 +103,15 @@ export const noServerError = (
   return !codes.includes(statusCode);
 };
 
-let isShuttingDown = false
+let iProgress = false
 export const shutDown = async (signal: string, server: Server) => {
 
-    if (isShuttingDown) {
+    if (iProgress) {
       logger.warn({ signal }, "Shutdown in progress...");
       return;
     }
 
-    isShuttingDown = true;
+    iProgress = true;
 
     logger.info({ signal }, "Starting gracefull shutdown.");
 
