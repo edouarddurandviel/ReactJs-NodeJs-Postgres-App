@@ -4,10 +4,10 @@ import app from "@src/_config/app";
 import socketIo from "@src/_lib/socketio";
 import { onErrorEvent, shutDown } from "@src/_lib/server";
 import v1Routes from "@src/api/v1";
-import sequelizeService from "@src/models";
+import sequelize from "@src/models";
+import minio from "@src/_lib/minio";
 import { logger } from "@src/_config/logger";
 import { serverValidated } from "@src/_joiSchemas/env";
-import minioService from "@src/_lib/minio";
 
 const serverEnv = serverValidated.value;
 
@@ -34,8 +34,8 @@ const io = socketIo.init(server, {
   }
 });
 
-sequelizeService.sync();
-minioService.sync();
+sequelize.sync();
+minio.sync();
 
 app.use(v1Routes(io));
 
