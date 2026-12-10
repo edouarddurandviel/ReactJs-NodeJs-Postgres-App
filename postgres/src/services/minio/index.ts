@@ -18,7 +18,7 @@ export const fPutObject = async (
   sourceFile: string,
   XAmz: string
 ) => {
-  const metaData = {"Content-Type": "text/plain", "X-Amz-Meta-Testing": XAmz, example: 5678};
+  const metaData = { "Content-Type": "text/plain", "X-Amz-Meta-Testing": XAmz, example: 5678 };
 
   const init = await minioService.inst();
   const uploadedInfo = await init.fPutObject(bucket, destinationObject, sourceFile, metaData);

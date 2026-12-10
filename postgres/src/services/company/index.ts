@@ -60,7 +60,12 @@ class CompanyController {
 
       Promise.all([
         await putObject("companies", file.filename, file.path, file.size),
-        await putObject("companies", data.imgpath, `${file.destination}/${createdFile.outputFileName}`, createdFile.info.size)
+        await putObject(
+          "companies",
+          data.imgpath,
+          `${file.destination}/${createdFile.outputFileName}`,
+          createdFile.info.size
+        )
       ]);
 
       Promise.all([

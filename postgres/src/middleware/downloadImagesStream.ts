@@ -8,7 +8,7 @@ export const downloadImagesStream: RequestHandler = async (
   next: NextFunction
 ) => {
   try {
-    const imgPath = decodeURIComponent(req.query.imgPath!.toString().replace(/^"|"$/g, ''));
+    const imgPath = decodeURIComponent(req.query.imgPath!.toString().replace(/^"|"$/g, ""));
     const imgStream = await getObject("companies", imgPath);
     const stat = await statObject("companies", imgPath);
 

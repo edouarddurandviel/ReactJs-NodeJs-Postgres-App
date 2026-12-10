@@ -13,7 +13,7 @@ export default {
   },
   minio: {
     development: ninioDevValidate.value,
-    docker: minioDockerValidate.value,
+    docker: minioDockerValidate.value
   },
   socket: {
     domain: process.env.WS_DOMAIN

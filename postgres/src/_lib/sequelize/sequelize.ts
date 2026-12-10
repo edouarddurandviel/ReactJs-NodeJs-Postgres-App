@@ -1,11 +1,11 @@
 import { ValidationError, UniqueConstraintError } from "sequelize";
 import sequelize from "@src/models";
 
-const dbInstance = sequelize.instance();
+const postgres = sequelize.instance();
 
 export const checkConnection = async () => {
   try {
-    await dbInstance.authenticate();
+    await postgres.authenticate();
   } catch (error) {
     console.error("Unable to connect to the database:", error);
   }
@@ -13,33 +13,33 @@ export const checkConnection = async () => {
 
 export const forceSynchronization = async (args: any) => {
   try {
-    await dbInstance.sync(args);
+    await postgres.sync(args);
   } catch (error) {
     console.error(error);
   }
 };
 
 export const poolConnection = async () => {
-  return dbInstance.poolConnection();
+  return postgres.poolConnection();
 };
 
 export const getConnection = async (query: string, bindParams: any[]) => {
-  const conn = await dbInstance.getConnection();
+  const conn = await postgres.getConnection();
 
   return async () => {
     await conn.query(query, bindParams);
-    dbInstance.releaseConnection(conn);
+    postgres.releaseConnection(conn);
   };
 };
 
 export const closeSequelizeConnection = async () => {
-  if (dbInstance) {
-    await dbInstance.close();
+  if (postgres) {
+    await postgres.close();
   }
 };
 
 export const getDatabase = async () => {
-  return dbInstance;
+  return postgres;
 };
 
 export const sequelizeError = (err: any) => {
