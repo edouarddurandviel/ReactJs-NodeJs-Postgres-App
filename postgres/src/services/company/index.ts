@@ -59,8 +59,8 @@ class CompanyController {
     data: CreateCompany,
     file?: Express.Multer.File
   ) {
+    const company = await companyActions.getOneCompany(companyId);
     if (file) {
-      const company = await companyActions.getOneCompany(companyId);
       const createdFile = await saveImageResizedFile(file, 300, 200);
       data.imgpath = `300x200/${createdFile.outputFileName}`;
 
@@ -76,7 +76,7 @@ class CompanyController {
       await removeObject("companies", company.imgpath);
     }
 
-    await companyActions.updateOneCompany(companyId, data);
+    await company.update(data);
   }
 
   public async replaceOneCompany(companyId: number, data: CreateCompany, file: any) {
