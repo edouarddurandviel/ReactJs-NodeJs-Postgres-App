@@ -103,39 +103,44 @@ export const noServerError = (
   return !codes.includes(statusCode);
 };
 
+let isShuttingDown = false
 export const shutDown = async (signal: string, server: Server) => {
 
-  logger.info({ signal }, "Starting gracefull shutdown");
-
-  // make closing process unrelated to 
-  const timeOutExit = setTimeout(async () => {
-    logger.fatal("Graceful shutdown timed out");
-    server.closeAllConnections();
-    process.exitCode = 1;
-  }, 10_000);
-  timeOutExit.unref();
-
-  try{
-    const db = sequelize.instance();
-    if(db.sequelize){
-      await db.sequelize.close();
-    }
-   
-  }catch(error){
-    logger.error({ err: error }, "Postgres shutdown failed");
-  }finally{
-    logger.info("Postgres closed");
-    server.closeIdleConnections();
-  }
-
-  server.close(async (error: any) => {
-    clearTimeout(timeOutExit);
-    if (error) {
-      logger.error({ err: error }, "Server shutdown failed");
-      process.exitCode = 1;
+    if (isShuttingDown) {
+      logger.warn({ signal }, "Shutdown in progress...");
       return;
     }
 
-    logger.info("HTTP server closed");
-  });
+    isShuttingDown = true;
+
+    logger.info({ signal }, "Starting gracefull shutdown.");
+
+    // close all processes after 10_000
+    const timeOutExit = setTimeout(async () => {
+      logger.fatal("Graceful shutdown timed out");
+      server.closeAllConnections();
+      process.exit(1);
+    }, 10_000);
+
+    try{
+      const db = sequelize.instance();
+      if(db.sequelize){
+        await db.sequelize.close();
+      }
+    }catch(error){
+      logger.error({ err: error }, "Postgres shutdown failed.");
+    }finally{
+      logger.info("Postgres closed successfully.");
+      server.closeIdleConnections();
+    }
+
+    clearTimeout(timeOutExit);
+
+    server.close(async (error: any) => {
+      if (error) {
+        logger.error({ err: error }, "The server shutdown failed.");
+        process.exit(1);
+      }
+      logger.info("Server closed successfully.");
+    });
 };
