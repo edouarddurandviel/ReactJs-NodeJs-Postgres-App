@@ -2,7 +2,7 @@ import { logger } from "@src/_config/logger";
 import { Server } from "http";
 import Joi from "joi";
 import { UniqueConstraintError, ValidationError } from "sequelize";
-import { closeSequelizeConnection } from "./sequelize/sequelize";
+import sequelize from "@src/models";
 
 export const handleErrors = (res: any, err: any) => {
   if (err instanceof ValidationError) {
@@ -103,19 +103,30 @@ export const noServerError = (
   return !codes.includes(statusCode);
 };
 
-export const shutDown = (signal: string, server: Server) => {
+export const shutDown = async (signal: string, server: Server) => {
+
   logger.info({ signal }, "Starting gracefull shutdown");
+
+  // make closing process unrelated to 
   const timeOutExit = setTimeout(async () => {
     logger.fatal("Graceful shutdown timed out");
-
-    // ressources connections
-    /////////////////////////
-    await closeSequelizeConnection();
     server.closeAllConnections();
-    server.closeIdleConnections();
-  }, server.headersTimeout);
-
+    process.exitCode = 1;
+  }, 10_000);
   timeOutExit.unref();
+
+  try{
+    const db = sequelize.instance();
+    if(db.sequelize){
+      await db.sequelize.close();
+    }
+   
+  }catch(error){
+    logger.error({ err: error }, "Postgres shutdown failed");
+  }finally{
+    logger.info("Postgres closed");
+    server.closeIdleConnections();
+  }
 
   server.close(async (error: any) => {
     clearTimeout(timeOutExit);
