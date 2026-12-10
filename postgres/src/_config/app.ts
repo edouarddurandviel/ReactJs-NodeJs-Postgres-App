@@ -72,7 +72,11 @@ app.use(
 );
 
 // Serve images
-const loadPath = isEnv("production") && isEcmaScript("esbuild") ? "../uploads" : "../../uploads";
+const loadPath =
+  isEnv("production") && isEcmaScript("esbuild")
+    ? `../${process.env.UPLOADS}`
+    : `../../${process.env.UPLOADS}`;
+
 app.use(
   "/uploads",
   express.static(path.join(__dirname, loadPath), { fallthrough: false, index: false })
