@@ -17,6 +17,8 @@ let db: {
 
 export default {
   sync: async () => {
+    if (db.sequelize) return db;
+
     const isDev = isEnv("production");
 
     const configfile = (await import("../config/config.json", { with: { type: "json" } })).default;
@@ -75,4 +77,3 @@ export default {
     return db;
   }
 };
-

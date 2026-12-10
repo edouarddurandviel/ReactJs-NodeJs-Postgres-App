@@ -103,44 +103,43 @@ export const noServerError = (
   return !codes.includes(statusCode);
 };
 
-let iProgress = false
+let iProgress = false;
 export const shutDown = async (signal: string, server: Server) => {
+  if (iProgress) {
+    logger.warn({ signal }, "Shutdown in progress...");
+    return;
+  }
 
-    if (iProgress) {
-      logger.warn({ signal }, "Shutdown in progress...");
-      return;
+  iProgress = true;
+
+  logger.info({ signal }, "Starting gracefull shutdown.");
+
+  // close all processes after 10_000
+  const timeOutExit = setTimeout(async () => {
+    logger.fatal("Graceful shutdown timed out");
+    server.closeAllConnections();
+    process.exit(1);
+  }, 10_000);
+
+  try {
+    const db = sequelize.instance();
+    if (db.sequelize) {
+      await db.sequelize.close();
     }
+  } catch (error) {
+    logger.error({ err: error }, "Postgres shutdown failed.");
+  } finally {
+    logger.info("Postgres closed successfully.");
+    server.closeIdleConnections();
+  }
 
-    iProgress = true;
+  clearTimeout(timeOutExit);
 
-    logger.info({ signal }, "Starting gracefull shutdown.");
-
-    // close all processes after 10_000
-    const timeOutExit = setTimeout(async () => {
-      logger.fatal("Graceful shutdown timed out");
-      server.closeAllConnections();
+  server.close(async (error: any) => {
+    if (error) {
+      logger.error({ err: error }, "The server shutdown failed.");
       process.exit(1);
-    }, 10_000);
-
-    try{
-      const db = sequelize.instance();
-      if(db.sequelize){
-        await db.sequelize.close();
-      }
-    }catch(error){
-      logger.error({ err: error }, "Postgres shutdown failed.");
-    }finally{
-      logger.info("Postgres closed successfully.");
-      server.closeIdleConnections();
     }
-
-    clearTimeout(timeOutExit);
-
-    server.close(async (error: any) => {
-      if (error) {
-        logger.error({ err: error }, "The server shutdown failed.");
-        process.exit(1);
-      }
-      logger.info("Server closed successfully.");
-    });
+    logger.info("Server closed successfully.");
+  });
 };
