@@ -1,3 +1,5 @@
+import { minioDockerValidate, ninioDevValidate } from "@src/_joiSchemas/env";
+
 export default {
   postgres: {
     host: process.env.POSTGRES_HOST,
@@ -10,11 +12,8 @@ export default {
     bucket: process.env.GOOGLE_CLOUD_STORAGE
   },
   minio: {
-    bucket: process.env.BUCKET,
-    port: process.env.MINIO_PORT,
-    endPoint: process.env.MINIO_ENDPOINT,
-    accessKey: process.env.MINIO_ACCESS_KEY,
-    secretKey: process.env.MINIO_SECRET_KEY
+    development: ninioDevValidate.value,
+    docker: minioDockerValidate.value,
   },
   socket: {
     domain: process.env.WS_DOMAIN

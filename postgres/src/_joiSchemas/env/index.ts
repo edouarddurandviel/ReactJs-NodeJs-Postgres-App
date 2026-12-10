@@ -1,3 +1,4 @@
+import Joi from "joi";
 import {
   downloadsSchema,
   googleSchema,
@@ -7,6 +8,7 @@ import {
   serverSchema,
   wsSchema
 } from "./schemas";
+import { ClientOptions } from "minio";
 
 // Validation
 export const postgresValidate = postgresSchema.validate({
@@ -21,14 +23,21 @@ export const googleValidate = googleSchema.validate({
   bucket: process.env.GOOGLE_CLOUD_STORAGE
 });
 
-export const minioValidate = minioSchema.validate({
-  test: process.env.BUCKET,
+export const minioDockerValidate = minioSchema.validate({
   port: process.env.MINIO_PORT,
   endPoint: process.env.MINIO_ENDPOINT,
   accessKey: process.env.MINIO_ACCESS_KEY,
   secretKey: process.env.MINIO_SECRET_KEY,
-  bucket: process.env.BUCKET
-});
+  useSSL: process.env.MINIO_USE_SSL
+}) as Joi.ValidationResult<ClientOptions>;
+
+export const ninioDevValidate = minioSchema.validate({
+  endPoint: process.env.DEV_MINIO_ENDPOINT!,
+  port: process.env.DEV_MINIO_PORT,
+  accessKey: process.env.DEV_MINIO_ACCESS_KEY,
+  secretKey: process.env.DEV_MINIO_SECRET_KEY,
+  useSSL: process.env.DEV_MINIO_USE_SSL
+}) as Joi.ValidationResult<ClientOptions>;
 
 export const socketValidate = wsSchema.validate({
   domain: process.env.WS_DOMAIN

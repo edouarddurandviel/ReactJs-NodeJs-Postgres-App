@@ -1,38 +1,33 @@
 import config from "@src/_config/config";
-import { Client } from "minio";
+import { Client, ClientOptions } from "minio";
 
-let client: Client;
 
-export default {
-  sync: () => {
-    if (client) return client;
 
-    const minio = new Client({
-      endPoint: config.minio.endPoint!,
-      port: Number(config.minio.port),
-      accessKey: config.minio.accessKey!,
-      secretKey: config.minio.secretKey!,
-      useSSL: false
-    });
+// const configfile = (await import("../config/minio.json", { with: { type: "json" } })).default;
 
-    const bucket = config.minio.bucket!;
+let inst: Client
 
-    const exists = minio.bucketExists(bucket);
+const minioService = {
+  sync: async () => {
+    if(inst) return;
+   
+    type MinioEnv = keyof typeof config.minio;
+    const env = (process.env.NODE_ENV || 'docker') as MinioEnv;
+    const options = config.minio[env] as ClientOptions;
 
+    inst = new Client(options);
+    const exists = await inst.bucketExists("companies");
     if (!exists) {
-      minio.makeBucket(bucket);
+      await inst.makeBucket("companies");
     }
 
-    client = minio;
+    return inst;
 
-    return minio;
   },
+  inst: () => {
+    return inst;
 
-  instance: () => {
-    if (!client) {
-      return client;
-    }
-
-    return client;
   }
 };
+
+export default minioService

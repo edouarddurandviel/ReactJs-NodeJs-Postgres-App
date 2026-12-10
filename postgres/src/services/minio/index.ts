@@ -1,8 +1,8 @@
 import fs from "node:fs";
-import minio from "@src/_lib/minio";
+import minioService from "@src/_lib/minio";
 
 export const bucketExists = async (bucket: string) => {
-  const init = minio.sync();
+  const init = await minioService.inst();
   const exists = await init.bucketExists(bucket);
   if (exists) {
     return `MiniIO ${bucket} exsists !`;
@@ -18,13 +18,9 @@ export const fPutObject = async (
   sourceFile: string,
   XAmz: string
 ) => {
-  const metaData = {
-    "Content-Type": "text/plain",
-    "X-Amz-Meta-Testing": XAmz,
-    example: 5678
-  };
+  const metaData = {"Content-Type": "text/plain", "X-Amz-Meta-Testing": XAmz, example: 5678};
 
-  const init = minio.sync();
+  const init = await minioService.inst();
   const uploadedInfo = await init.fPutObject(bucket, destinationObject, sourceFile, metaData);
 
   if (!uploadedInfo) throw "Write process could not succeed";
@@ -33,9 +29,7 @@ export const fPutObject = async (
 };
 
 export const getObject = async (bucketName: string, objectName: string) => {
-  const init = minio.sync();
-  console.log(bucketName)
-  console.log(objectName)
+  const init = await minioService.inst();
   const result = await init.getObject(bucketName, objectName);
 
   if (!result) throw "Get could not find object";
@@ -44,7 +38,7 @@ export const getObject = async (bucketName: string, objectName: string) => {
 };
 
 export const statObject = async (bucketName: string, objectName: string) => {
-  const init = minio.sync();
+  const init = await minioService.inst();
   const itemStat = await init.statObject(bucketName, objectName);
 
   if (!itemStat) throw "Stat could not find object";
@@ -61,7 +55,7 @@ export const putObject = async (
   const fileStream = fs.createReadStream(downloadFilePath, { highWaterMark: 1024 * 1024 });
   const metaData = { "Content-Type": "image/jpg" };
 
-  const init = minio.sync();
+  const init = await minioService.inst();
   const uploadedInfo = await init.putObject(bucketName, fileName, fileStream, fileSize, metaData);
 
   if (!uploadedInfo) throw "Put could not upload object";
@@ -92,7 +86,8 @@ export const putObjectRetentionCompliance = async (
     return expirationDate.toISOString();
   };
 
-  const init = minio.sync();
+  // start
+  const init = await minioService.inst();
   await init.putObjectRetention(bucketName, objectName, {
     mode: mode,
     retainUntilDate: retainUntilDate(numberOfDays),
@@ -108,14 +103,14 @@ export const putObjectRetentionCompliance = async (
 };
 
 export const copyObject = async (source: any, dest: any) => {
-  const init = minio.sync();
+  const init = await minioService.inst();
   const copyResult = await init.copyObject(source, dest);
 
   return copyResult;
 };
 
 export const removeObject = async (bucketName: string, objectName: string) => {
-  const init = minio.sync();
+  const init = await minioService.inst();
   const result = (await init.removeObject(bucketName, objectName)) as unknown as boolean;
 
   if (result) throw "Remove could not delete object";
