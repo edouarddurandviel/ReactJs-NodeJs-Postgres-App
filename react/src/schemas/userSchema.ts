@@ -8,14 +8,6 @@ export const UserValidation = Yup.object().shape({
     .required("Password is required")
     .test("Password cannot start or end with spaces", (value) => value === value.trim())
     .max(10, "Password must be less than 10 characters"),
-});
-
-export const schemaRHF = Yup.object({
-  firstName: Yup.string().required(),
-  iceCreamType: Yup.object({
-    label: Yup.string().required(),
-    value: Yup.string().required(),
-  }),
 }).required();
 
 export const schemaUser = Yup.object({
