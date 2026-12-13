@@ -55,7 +55,7 @@ app.use(
   })
 );
 
-//app.use(pinoHttpLogger);
+app.use(pinoHttpLogger);
 
 const requestsLimiter = RateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute

@@ -14,7 +14,7 @@ class UserController {
 
   public async createOneUser(data: CreateUser) {
     const salt = randomBytes(16);
-    const secret = secretValidated.value;
+    const secret = secretValidated.value.secret;
 
     // auth à la 3ème bloque le compte 5 10 20 30 minutes
     // ip de la machine avec le compte + MFA
@@ -59,6 +59,9 @@ class UserController {
 
   public async login(email: string, password: string, maxAge: any) {
     const user: any = await userActions.getOneUserWithEmail(email);
+    const secret = secretValidated.value.secret;
+
+
 
     // extract encoded password
     const salt = Buffer.from(user.salt, "hex");
@@ -68,7 +71,7 @@ class UserController {
       parallelism: 4,
       tagLength: 32,
       memory: 65536,
-      secret: secretValidated.value,
+      secret: secret,
       passes: 3
     });
 
@@ -77,10 +80,9 @@ class UserController {
       const expire = Date.now();
       const Session_Id = expire.toString();
       const payload = { Session_Id: Session_Id };
-      const secret = secretValidated.value;
 
       // attach Session_Id to token
-      const token = secret && jwt.sign(payload, secret, { expiresIn: expire + maxAge });
+      const token = jwt.sign(payload, secret, { expiresIn: expire + maxAge });
 
       await userActions.storeUserToken(Session_Id, user.id);
 

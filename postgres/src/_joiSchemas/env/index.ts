@@ -60,5 +60,5 @@ export const serverValidated = serverSchema.validate({
 });
 
 export const secretValidated = secretSchema.validate({
-  domains: process.env.ENV_SECRET
+  secret: process.env.ENV_SECRET
 });

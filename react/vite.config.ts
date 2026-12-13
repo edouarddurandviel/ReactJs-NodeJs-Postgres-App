@@ -25,6 +25,6 @@ export default defineConfig({
     ///babel()
   ],
   html: {
-    cspNonce: "my_csp_nonce",
+    cspNonce: "vite_csp_nonce",
   },
 });

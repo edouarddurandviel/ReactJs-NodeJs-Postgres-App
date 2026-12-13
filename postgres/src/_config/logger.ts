@@ -3,7 +3,6 @@ import pino from "pino/pino.js";
 
 export const logger = pino({
   level: "debug",
-
   redact: {
     paths: [
       "req.headers.authorization",
@@ -14,17 +13,38 @@ export const logger = pino({
       "*.accessToken",
       "*.refreshToken"
     ],
-    censor: "[REDACTED]"
+    remove: true,
+    //censor: "[REDACTED]"
+  },
+  transport: {
+    targets: [
+      {
+        target: "pino-pretty",
+        options: { 
+          colorize: true 
+        },
+      },
+      {
+        target: "pino/file",
+        options: { destination: "logs/app.log" },
+      },
+      {
+        target: "pino-opentelemetry-transport",
+        level: "error",
+      },
+    ],
   },
 
-  ...(isEnv("development") && {
-    transport: {
-      target: "pino-pretty",
-      options: {
-        colorize: true,
-        translateTime: "SYS:standard",
-        ignore: "pid,hostname"
-      }
-    }
-  })
+  // ...(isEnv("development") && {
+  // transport: {
+  //   target: "pino-pretty",
+  //   options: {
+  //     colorize: true,
+  //     translateTime: "SYS:standard",
+  //     ignore: "pid,hostname"
+  //   }
+  // }
+  // })
 });
+
+

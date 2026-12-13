@@ -7,7 +7,7 @@ import v1Routes from "@src/api/v1";
 import sequelize from "@src/models";
 import minio from "@src/_lib/minio";
 import { logger } from "@src/_config/logger";
-import { serverValidated } from "@src/_joiSchemas/env";
+import { secretValidated, serverValidated } from "@src/_joiSchemas/env";
 
 const serverEnv = serverValidated.value;
 

@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { logger } from "../_config/logger";
 
 export const pinoHttpLogger = pinoHttp({
+  quietReqLogger: true,
   logger,
-
   genReqId(req, res) {
     const requestId = req.headers["x-request-id"];
 
