@@ -81,7 +81,7 @@ class UserController {
       // attach Session_Id to token
       const token = secret && jwt.sign(payload, secret, { expiresIn: expire + maxAge });
 
-      token && (await userActions.storeUserToken(Session_Id, user.id));
+      await userActions.storeUserToken(Session_Id, user.id);
 
       const loggedUser = {
         id: user.id,

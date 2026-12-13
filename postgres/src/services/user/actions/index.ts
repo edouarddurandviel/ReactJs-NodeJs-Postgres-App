@@ -1,6 +1,6 @@
 import { Op } from "sequelize";
 import { CreateUser } from "@src/_interfaces/user";
-import { findAll, findOne, count, create, destroy } from "@src/_lib/sequelize/modelStatic";
+import { findAll, findOne, count, create, destroy, findOrCreate, update } from "@src/_lib/sequelize/modelStatic";
 import { Token } from "@src/models/token";
 import { User } from "@src/models/user";
 import { sequelizeError } from "@src/_lib/sequelize/sequelize";
@@ -130,13 +130,19 @@ export const createOneUser = async (data: CreateUser) => {
   return user;
 };
 
-export const storeUserToken = async (token: string, userId: number) => {
-  const userToken = await create<Token>("Token", {
-    token: token,
-    User_Id: userId
+export const storeUserToken = async (sessionId: string, userId: number) => {
+  const [userToken, created] = await findOrCreate<Token>("Token", {
+    defaults: { 
+      token: sessionId, 
+      User_Id: userId 
+    } as unknown as Token,
+    where: { 
+      User_Id: userId,
+      token: sessionId 
+    }
   });
 
-  if (!userToken) throw new UserBadRequestError();
+  if (!created) throw new UserBadRequestError();
 
   return userToken;
 };
