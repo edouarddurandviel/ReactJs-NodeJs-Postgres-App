@@ -4,6 +4,7 @@ import * as userActions from "@src/services/user/actions";
 import { argon2Sync, randomBytes } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { Rights } from "@src/models/rights";
+import { secretValidated } from "@src/_joiSchemas/env";
 
 class UserController {
   public async getAllUsers() {
@@ -13,7 +14,7 @@ class UserController {
 
   public async createOneUser(data: CreateUser) {
     const salt = randomBytes(16);
-    const secret = process.env.ENV_SECRET;
+    const secret = secretValidated.value;
 
     // auth à la 3ème bloque le compte 5 10 20 30 minutes
     // ip de la machine avec le compte + MFA
@@ -67,7 +68,7 @@ class UserController {
       parallelism: 4,
       tagLength: 32,
       memory: 65536,
-      secret: process.env.ENV_SECRET,
+      secret: secretValidated.value,
       passes: 3
     });
 
@@ -76,7 +77,7 @@ class UserController {
       const expire = Date.now();
       const Session_Id = expire.toString();
       const payload = { Session_Id: Session_Id };
-      const secret = process.env.ENV_SECRET;
+      const secret = secretValidated.value;
 
       // attach Session_Id to token
       const token = secret && jwt.sign(payload, secret, { expiresIn: expire + maxAge });

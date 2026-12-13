@@ -24,6 +24,7 @@ export const googleSchema = Joi.string().length(10);
 export const wsSchema = Joi.string().required();
 export const remoteSchema = Joi.string().required();
 export const downloadsSchema = Joi.string().required();
+export const secretSchema = Joi.string().alphanum().length(32).required();
 
 export const serverSchema = Joi.object()
   .keys({

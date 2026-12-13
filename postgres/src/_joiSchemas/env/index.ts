@@ -5,6 +5,7 @@ import {
   minioSchema,
   postgresSchema,
   remoteSchema,
+  secretSchema,
   serverSchema,
   wsSchema
 } from "./schemas";
@@ -56,4 +57,8 @@ export const serverValidated = serverSchema.validate({
   domain: process.env.DOMAIN_URL,
   apiPort: process.env.PORT,
   wsDomain: process.env.WS_DOMAIN
+});
+
+export const secretValidated = secretSchema.validate({
+  domains: process.env.ENV_SECRET
 });
