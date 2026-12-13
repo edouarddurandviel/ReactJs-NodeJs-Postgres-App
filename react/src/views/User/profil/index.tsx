@@ -12,7 +12,7 @@ import { BthForm, Column, Form, H2, Message } from "../../../theme/styles";
 import { Input } from "../../../components/Formik";
 //import { useEffect, useState } from "react";
 import { type SubmitHandler } from "react-hook-form";
-import { formizUser, schemaUser } from "../../../schemas/userSchema";
+import { formikUser, schemaRHFUser } from "../../../schemas/userSchema";
 //import type { AnyAction } from "redux";
 import { RHFform } from "../../../components/RHF/Form/styles";
 import { ReactHookForm, RHFInputField } from "../../../components/RHF";
@@ -74,7 +74,7 @@ const Index = ({
             city: "",
             phone: "",
           }}
-          validationSchema={formizUser}
+          validationSchema={formikUser}
           onSubmit={(values) => {
             submitProfil(values);
           }}
@@ -154,7 +154,7 @@ const Index = ({
             email: "",
             position: "",
           }}
-          validationSchema={schemaUser}
+          validationSchema={schemaRHFUser}
           onSubmit={onRHFSubmit}
         >
           {({ control, handleSubmit, reset }) => (

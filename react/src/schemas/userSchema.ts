@@ -1,6 +1,6 @@
 import * as Yup from "yup";
 
-export const schemaUser = Yup.object({
+export const schemaRHFUser = Yup.object({
   firstName: Yup.string().required("Firstname is required"),
   email: Yup.string().email("Value must be an email").required("Email is required"),
   position: Yup.string().required("Position is required"),
@@ -24,7 +24,7 @@ export const schemaUserCreate = Yup.object({
   email: Yup.string().email("Value must be an email").required("Email is required"),
 }).required();
 
-export const formizUser = Yup.object({
+export const formikUser = Yup.object({
   firstName: Yup.string().required("Firstname is required"),
   lastName: Yup.string().required("Last name is required"),
   address: Yup.string().required("Addresse is required"),
