@@ -8,8 +8,9 @@ import {
   SelectorListWrapper,
   SelectorStatus,
   SelectPlaceholder,
-  InputError,
+  InputError
 } from "./styles";
+import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useController, type Control, type FieldValues, type Path } from "react-hook-form";
 
 const Index = ({ control, data, name, label }: SelectorProps<any>) => {
@@ -18,15 +19,20 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
     fieldState: { error },
   } = useController<any>({ name, control });
 
-  const ref = useRef<any>(null);
-
-  const [optionSate, setOption] = useState<string | null>(null);
-  const [open, setOpen] = useState<boolean>(false);
+  const selectorRef = useRef<any>(null);
+  const [state, setState] = useState<{open: boolean, option: any, state: any}>({
+    open: false,
+    option: null, 
+    state: null
+  });
 
   useEffect(() => {
     const handleClick = (e: Event) => {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setOpen(false);
+      if (selectorRef.current && !selectorRef.current.contains(e.target)) {
+        setState((prevState) => ({
+          ...prevState,
+          open: false
+        }));
       }
     };
 
@@ -37,41 +43,37 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
   }, []);
 
   return (
-    <>
-      {/* <input list="companies" id="company" name="company" />
-
-      <datalist id="companies">
-        <option value="Company">Company</option>
-        <option value="One">One</option>
-        <option value="Two">Two</option>
-        <option value="Three">Three</option>
-      </datalist> */}
-
       <SelectPlaceholder>
         <SelectorLabel htmlFor="company">{label}</SelectorLabel>
-        <SelectorHeader role="combobox" aria-expanded={open} ref={ref}>
+        <SelectorHeader role="combobox" aria-expanded={state.open} ref={selectorRef}>
           <SelectedValue
             tabIndex={0}
             auto-complete="off"
             aria-autocomplete="list"
             readOnly
             name={field.name}
-            value={field.value !== "" ? field.value : "Select a value"}
+            value={field.value.length ? field.value : "Select a value"}
             onFocus={() => {
-              setOpen(true);
+              setState((prevState) => ({
+                ...prevState,
+                open: true
+              }));
             }}
           />
 
-          {open && (
+          {state.open && (
             <SelectorListWrapper>
               {data &&
                 data.map((option) => (
                   <SelectorList
                     role="option"
-                    aria-checked={optionSate === option}
+                    aria-checked={state.option === option}
                     onClick={() => {
                       field.onChange(option);
-                      setOpen(false);
+                      setState((prevState) => ({
+                        ...prevState,
+                        open: false
+                      }));
                     }}
                     key={option}
                   >
@@ -81,33 +83,42 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
             </SelectorListWrapper>
           )}
 
-          {field.value !== "" && (
-            <SelectorStatus
-              onClick={() => {
-                field.onChange("");
-                setOption(null);
-              }}
-            >
-              X
-            </SelectorStatus>
-          )}
-
+       
+          <SelectorStatus
+            disabled={!field.value.length}
+            onClick={() => {
+              field.onChange("");
+              setState((prevState) => ({
+                ...prevState,
+                option: null
+              }));
+            }}
+          ><X size={20} strokeWidth={2} /></SelectorStatus>
+          
           {/* {spinner && "loader"} */}
 
           <SelectorCommand
-            aria-label={open ? "Close options" : "Open options"}
+            aria-label={state.open ? "Close options" : "Open options"}
             onClick={() => {
-              setOpen((previous) => !previous);
-              setOption(null);
+              setState((prevState) => ({
+                ...prevState,
+                open: !prevState.open,
+                option: null
+              }));
             }}
           >
-            {open ? "Close" : "Open"}
+            {!state.open && 
+              (<ChevronDown size={20} strokeWidth={2} />) || 
+              (<ChevronUp size={20} strokeWidth={2} />)
+            }
           </SelectorCommand>
-        </SelectorHeader>
+          </SelectorHeader>
+     
 
-        {error && <InputError role="alert">{error.message}</InputError>}
+        {error && (
+          <InputError role="alert">{error.message}</InputError>
+        )}
       </SelectPlaceholder>
-    </>
   );
 };
 
