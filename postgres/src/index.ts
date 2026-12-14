@@ -1,4 +1,3 @@
-import "dotenv/config";
 import http from "http";
 import app from "@src/_config/app";
 import socketIo from "@src/_lib/socketio";
@@ -59,7 +58,7 @@ server.on("listening", () => {
       {
         host: typeof servedAddrObject === "object" && servedAddrObject.host,
         port: typeof servedAddrObject === "object" && servedAddrObject.port,
-        environment: process.env.NODE_ENV,
+        environment: env.nodeEnv,
         nodeVersion: process.version
       },
       `Server started ${env.apiPort}`

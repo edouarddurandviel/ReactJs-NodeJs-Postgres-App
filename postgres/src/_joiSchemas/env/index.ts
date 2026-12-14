@@ -1,3 +1,4 @@
+import "dotenv/config";
 import Joi from "joi";
 import {
   downloadsSchema,
@@ -56,7 +57,8 @@ export const serverValidated = serverSchema.validate({
   origin: process.env.REACT_API_PORT,
   domain: process.env.DOMAIN_URL,
   apiPort: process.env.PORT,
-  wsDomain: process.env.WS_DOMAIN
+  wsDomain: process.env.WS_DOMAIN,
+  nodeEnv: process.env.NODE_ENV 
 });
 
 export const secretValidated = secretSchema.validate({

@@ -30,6 +30,7 @@ export const serverSchema = Joi.object()
   .keys({
     origin: Joi.number().required(),
     domain: Joi.string().required(),
-    apiPort: Joi.number().required()
+    apiPort: Joi.number().required(),
+    nodeEnv: Joi.string().required()
   })
   .required();
