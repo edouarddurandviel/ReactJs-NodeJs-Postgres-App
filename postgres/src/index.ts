@@ -7,13 +7,13 @@ import v1Routes from "@src/api/v1";
 import sequelize from "@src/models";
 import minio from "@src/_lib/minio";
 import { logger } from "@src/_config/logger";
-import { secretValidated, serverValidated } from "@src/_joiSchemas/env";
+import { serverValidated } from "@src/_joiSchemas/env";
 
-const serverEnv = serverValidated.value;
+const env = serverValidated.value;
 
 // Information comming from .env shall be normalized
 // Joi verification and validation.
-const port = serverEnv.apiPort || "3000";
+const port = env.apiPort || "3000";
 app.set("port", port);
 
 // Create HTTP server.
@@ -30,7 +30,7 @@ const server = http.createServer(
 const io = socketIo.init(server, {
   path: "/socket",
   cors: {
-    origin: [`${serverEnv.domain}:${serverEnv.origin}`]
+    origin: [`${env.domain}:${env.origin}`]
   }
 });
 
@@ -45,24 +45,24 @@ server.listen(port);
 // - EADDRINUSE - Port already in use
 // - ENOENT - Files no directory not found
 server.on("error", (error: Error) => {
-  onErrorEvent(error, serverEnv.apiPort);
+  onErrorEvent(error, env.apiPort);
 });
 
 server.on("listening", () => {
-  const servAddress = server.address();
-  if (servAddress) {
-    const servAddrObject =
-      typeof servAddress === "object"
-        ? { port: servAddress.port, host: servAddress.address }
-        : servAddress;
+  const addr = server.address();
+  if (addr) {
+    const servedAddrObject =
+      typeof addr === "object"
+        ? { port: addr.port, host: addr.address }
+        : addr;
     logger.info(
       {
-        host: typeof servAddrObject === "object" && servAddrObject.host,
-        port: typeof servAddrObject === "object" && servAddrObject.port,
+        host: typeof servedAddrObject === "object" && servedAddrObject.host,
+        port: typeof servedAddrObject === "object" && servedAddrObject.port,
         environment: process.env.NODE_ENV,
         nodeVersion: process.version
       },
-      `Server started ${serverEnv.apiPort}`
+      `Server started ${env.apiPort}`
     );
   }
 });
