@@ -31,6 +31,7 @@ if (process.env.TRUST_PROXY === "true") {
 app.disable("x-powered-by");
 
 // Nonce middleware.
+// Default helmet nosniff
 app.use((req, res, next) => {
   res.locals.nonce = crypto.randomBytes(32).toString("base64");
   next();
@@ -38,31 +39,14 @@ app.use((req, res, next) => {
 
 app.use(
   helmet({
+    crossOriginResourcePolicy: { policy: "same-site" },
     contentSecurityPolicy: {
       directives: {
-        defaultSrc: ["'self'"],
-
         scriptSrc: [
           (_req, res) => `'nonce-${res.locals.nonce}'`,
           "'strict-dynamic'"
         ],
-
-        scriptSrcAttr: ["'none'"],
-        objectSrc: ["'none'"],
-        baseUri: ["'self'"],
         frameAncestors: ["'none'"],
-        formAction: ["'self'"],
-
-        imgSrc: [
-          "'self'",
-          "data:"
-        ],
-
-        fontSrc: [
-          "'self'",
-          "data:"
-        ],
-
         connectSrc: [
           "'self'",
           "http://localhost:3000",
@@ -114,6 +98,7 @@ app.use(
 );
 
 
+// Server Http Proxy.
 // Only browser navigation requests should receive index.html.
 app.use(async (req, res, next) => {
   if (
@@ -144,6 +129,7 @@ app.use(async (req, res, next) => {
   }
 });
 
+
 // 404.
 app.use((req, res) => {
   res.status(404).json({
@@ -154,6 +140,9 @@ app.use((req, res) => {
 // Error handler.
 app.use((err, req, res, next) => {
   console.error(err);
+  if(err.status === 403){
+    console.log(`Unauthorized files`);
+  }
 
   if (res.headersSent) {
     return next(err);
