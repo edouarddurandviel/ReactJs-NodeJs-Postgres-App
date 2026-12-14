@@ -79,7 +79,10 @@ const loadPath =
 
 app.use(
   "/uploads",
-  express.static(path.join(__dirname, loadPath), { fallthrough: false, index: false })
+  express.static(path.join(__dirname, loadPath), { 
+    fallthrough: false, 
+    index: false
+  })
 );
 
 // Serve images from mini.io

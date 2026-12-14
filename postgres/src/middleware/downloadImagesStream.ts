@@ -14,7 +14,11 @@ export const downloadImagesStream: RequestHandler = async (
 
     res.setHeader("Content-Type", stat.metaData["content-type"] || "application/octet-stream");
     res.setHeader("Content-Length", stat.size);
-    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+
+
 
     await pipeline(imgStream, res);
   } catch (err: any) {

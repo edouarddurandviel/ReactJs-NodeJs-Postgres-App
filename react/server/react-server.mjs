@@ -14,7 +14,7 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "localhost";
 const PORT = Number(process.env.PORT || 5173);
 
 const PUBLIC_DIR = path.resolve(__dirname, "../dist");
@@ -39,7 +39,7 @@ app.use((req, res, next) => {
 
 app.use(
   helmet({
-    crossOriginResourcePolicy: { policy: "same-site" },
+    crossOriginResourcePolicy: { policy: "same-origin" },
     contentSecurityPolicy: {
       directives: {
         scriptSrc: [
@@ -47,6 +47,12 @@ app.use(
           "'strict-dynamic'"
         ],
         frameAncestors: ["'none'"],
+        imgSrc: [
+          "'self'",
+          'data:',
+          'blob:',
+          'http://localhost:3000',
+        ],
         connectSrc: [
           "'self'",
           "http://localhost:3000",
