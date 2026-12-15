@@ -62,7 +62,8 @@ const Index = ({ dispatch, addUserLoading, users }: UserProps) => {
 
 
   const handleRights = (args: any) => {
-    if (args) setUserRights((prevState: any) => ({
+    // TODO
+    setUserRights((prevState: any) => ({
       ...prevState,
       args
     }));
@@ -70,7 +71,8 @@ const Index = ({ dispatch, addUserLoading, users }: UserProps) => {
 
 
   const handleUserRights = (args: any) => {
-    if(args) console.log(args)
+     // TODO
+    console.log(args)
   }
 
   return (
@@ -191,6 +193,7 @@ const Index = ({ dispatch, addUserLoading, users }: UserProps) => {
             </Form>
           )}
         </Formik>
+         {/* // TODO */}
           {userRights && Object.entries(userRights).map(([key, value]: any[]) => (
             <div key={key}>{key} : {value.edit && "edit"} {value.read && "read"}
             </div>

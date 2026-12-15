@@ -30,9 +30,7 @@ try {
     splitting: false,
     charset: "utf8",
     define: {
-      "process.env.NODE_ENV": '"production"',
-      "__filename": "__filename",
-      "__dirname": "__dirname"
+      "process.env.NODE_ENV": '"production"'
     },
     inject: ["./esbuild-shims.js"],
     logLevel: "info",
@@ -40,10 +38,7 @@ try {
   });
 
   console.log("Build successful");
-  
 } catch (err) {
-
   console.error("Build failed:", err);
   process.exit(1);
-
 }

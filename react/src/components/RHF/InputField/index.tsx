@@ -18,7 +18,7 @@ const Input = ({ name, control, label, type = "text", hidden, style }: InputFiel
         type={type}
         value={field.value}
         onChange={(e) => {
-          field.onChange(e.target.value.toString());
+          field.onChange(e.target.value);
         }}
         onBlur={() => {
           field.onBlur();
