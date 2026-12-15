@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   SelectedValue,
   SelectorCommand,
@@ -8,24 +8,54 @@ import {
   SelectorListWrapper,
   SelectorStatus,
   SelectPlaceholder,
-  InputError
+  InputError,
+  Spinner,
+  SpinnerLoaderCircle
 } from "./styles";
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useController, type Control, type FieldValues, type Path } from "react-hook-form";
 
-const Index = ({ control, data, name, label }: SelectorProps<any>) => {
+const Index = ({ control, data, name, label, spinner }: SelectorProps<any>) => {
   const {
     field,
     fieldState: { error },
   } = useController<any>({ name, control });
 
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(-1);
+  const [defaultState, setDefaultState] = useState<{ item: string; selected: boolean }[]>([]);
+  const [state, setState] = useState<{open: boolean, data: any}>({open: false, data: null});
   const selectorRef = useRef<any>(null);
-  const [state, setState] = useState<{open: boolean, option: any, data: any}>({
-    open: false,
-    option: null, 
-    data: [...data]
-  });
+
+  useEffect(() => {
+    if(data){
+      setDefaultState(
+        data.map((item: any) => {
+          return {
+              item: item,
+              selected: false
+          }
+             
+      }))
+     
+
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+    };
+  }, [data]);
+
+  useEffect(() => {
+ if(defaultState && defaultState.length){
+        setState({
+          open: false,
+          data: defaultState
+        })
+      }
+  }, [defaultState])
+
+
+  
 
    const handleClick = (e: Event) => {
       if (selectorRef.current && !selectorRef.current.contains(e.target)) {
@@ -35,6 +65,21 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
         }));
       }
     };
+
+    const updateStateObject = useCallback((option: any, open: boolean) => {
+        const updated = data.map((e: any) => ({
+              ...e,
+              item: e.item,
+              selected: e.item === option.item ? true: false
+          }));
+
+          setState((prevState) => ({
+            ...prevState,
+            data: updated,
+            open: open
+          }));
+    }, [defaultState])
+
 
 
 
@@ -48,18 +93,21 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
 
       if(event.key === "ArrowUp"){
         event.preventDefault();
-        nextCount = (count - 1) % data.length;
+        const prevCount = (count === 0 || count === -1) && 1 || count
+        nextCount = (prevCount - 1) % data.length;
       }
 
       if(event.key === "ArrowDown" || event.key === "ArrowUp"){
         event.preventDefault();
         setCount(nextCount);
+        const update =  data.map((e: any, index) => ({
+              item: e,
+              selected: index === nextCount ? true : false
+          }));
+
         setState((prevState) => ({
           ...prevState,
-          data: data.map((item, index) => {
-              return index === nextCount ? `${item} selected` : item
-            }
-          ),
+          data: update
         }));
       }
 
@@ -71,12 +119,6 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
       }
     };
 
-  useEffect(() => {
-    document.addEventListener("mousedown", handleClick);
-    return () => {
-      document.removeEventListener("mousedown", handleClick);
-    };
-  }, []);
 
   return (
       <SelectPlaceholder>
@@ -102,21 +144,19 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
 
           {state.open && (
             <SelectorListWrapper>
-              {state && state.data.length &&
-                state.data.map((option: any) => (
+              {defaultState && defaultState.length &&
+                defaultState.map((option: any) => (
                   <SelectorList
                     role="option"
-                    aria-checked={state.option === option}
-                    onClick={() => {
-                      field.onChange(option);
-                      setState((prevState) => ({
-                        ...prevState,
-                        open: false
-                      }));
+                    aria-checked={option.selected}
+                    className={option.selected}
+                    onClick={async () => {
+                      field.onChange(option.item);
+                      updateStateObject(option, false);
                     }}
-                    key={option}
+                    key={option.item}
                   >
-                    {option}
+                    {option.item} {option.selected && "- selected"}
                   </SelectorList>
                 ))}
             </SelectorListWrapper>
@@ -129,12 +169,16 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
               field.onChange("");
               setState((prevState) => ({
                 ...prevState,
-                option: null
+                data: defaultState,
+                open: false
               }));
             }}
           ><X size={20} strokeWidth={2} /></SelectorStatus>
           
-          {/* {spinner && "loader"} */}
+          {spinner && <Spinner>
+            <SpinnerLoaderCircle size={20} strokeWidth={2} />
+            </Spinner>
+            }
 
           <SelectorCommand
             aria-label={state.open ? "Close options" : "Open options"}
@@ -142,7 +186,6 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
               setState((prevState) => ({
                 ...prevState,
                 open: !prevState.open,
-                option: null
               }));
             }}
           >
@@ -162,11 +205,11 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
 };
 
 interface SelectorProps<T extends FieldValues> {
-  spinner: boolean;
   data: string[];
   name: Path<T>;
-  control?: Control<T>;
-  label?: string;
+  label: string;
+  control: Control<T>;
+  spinner?: boolean;
   type?: string;
   hidden?: boolean;
   style?: {};
