@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useOneCompanyQueryHook } from "./hooks/company-hook";
 import Button from "../../components/Button";
 import { useCompaniesQueryHook } from "./hooks/companies-hook";
+import { List, Unordered, Viewer } from "./styles";
+import { Spinner } from "../../components";
 
 const Index = () => {
   const [companyId, setCompanyId] = useState<number | null>(null);
@@ -21,39 +23,42 @@ const Index = () => {
         {isFetchingCompanies && <span>Loading...</span>}
         {companies.isError && <span>Error...</span>}
       </div>
-      <ul style={{ float: "left" }}>
+      <Unordered>
         {companies &&
           companies.data &&
           companies.data.map((c: any) => (
             <>
-              <li key={c.id}>{c.name}</li>
-              <Button
-                content="view"
-                onClick={() => {
-                  setCompanyId(c.id);
-                }}
-              />
-              <Button
-                content="delete"
-                disabled={true}
-                onClick={() => {
-                  deleteCompany(c.id);
-                }}
-              />
+              <List key={c.id}>{c.name}
+                <Button
+                  key={`${c.id}-view`}
+                  content="view"
+                  onClick={() => {
+                    setCompanyId(c.id);
+                  }}
+                />
+                <Button
+                  key={`${c.id}-del`}
+                  content="delete"
+                  disabled={true}
+                  onClick={() => {
+                    deleteCompany(c.id);
+                  }}
+                />
+              </List>
             </>
           ))}
-      </ul>
+      </Unordered>
 
       {(company && company.data && (
-        <>
-          <div style={{ float: "right" }}>
+ 
+          <Viewer>
             <div>Name: {company.data.name}</div>
             <div>Activity: {company.data.activity}</div>
             <div>Owner: {company.data.owner}</div>
-          </div>
-        </>
+          </Viewer>
+
       )) ||
-        (isFetchingCompany && <div>Is fetching company...</div>)}
+        (isFetchingCompany && <Spinner content="Is fetching company..." />)}
 
       <Button
         content="update"
