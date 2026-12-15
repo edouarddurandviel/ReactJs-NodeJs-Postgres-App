@@ -22,22 +22,18 @@ const Index = ({ control, data, name, label, spinner }: SelectorProps<any>) => {
   } = useController<any>({ name, control });
 
   const [count, setCount] = useState(-1);
+  const [dataState, setDataState] = useState<{open: boolean, data: any}>({open: false, data: null});
   const [defaultState, setDefaultState] = useState<{ item: string; selected: boolean }[]>([]);
-  const [state, setState] = useState<{open: boolean, data: any}>({open: false, data: null});
   const selectorRef = useRef<any>(null);
 
   useEffect(() => {
     if(data){
       setDefaultState(
-        data.map((item: any) => {
-          return {
-              item: item,
-              selected: false
-          }
-             
-      }))
-     
-
+        data.map((item: any) => ({
+          item: item,
+          selected: false
+        })    
+      ))
     }
     document.addEventListener("mousedown", handleClick);
     return () => {
@@ -47,7 +43,7 @@ const Index = ({ control, data, name, label, spinner }: SelectorProps<any>) => {
 
   useEffect(() => {
  if(defaultState && defaultState.length){
-        setState({
+        setDataState({
           open: false,
           data: defaultState
         })
@@ -59,7 +55,7 @@ const Index = ({ control, data, name, label, spinner }: SelectorProps<any>) => {
 
    const handleClick = (e: Event) => {
       if (selectorRef.current && !selectorRef.current.contains(e.target)) {
-        setState((prevState) => ({
+        setDataState((prevState) => ({
           ...prevState,
           open: false
         }));
@@ -73,7 +69,7 @@ const Index = ({ control, data, name, label, spinner }: SelectorProps<any>) => {
               selected: e.item === option.item ? true: false
           }));
 
-          setState((prevState) => ({
+          setDataState((prevState) => ({
             ...prevState,
             data: updated,
             open: open
@@ -105,14 +101,14 @@ const Index = ({ control, data, name, label, spinner }: SelectorProps<any>) => {
               selected: index === nextCount ? true : false
           }));
 
-        setState((prevState) => ({
+        setDataState((prevState) => ({
           ...prevState,
           data: update
         }));
       }
 
       if(event.key === "Enter"){
-        setState((prevState) => ({
+        setDataState((prevState) => ({
           ...prevState,
           open: false
         }));
@@ -135,14 +131,14 @@ const Index = ({ control, data, name, label, spinner }: SelectorProps<any>) => {
             name={field.name}
             value={field.value.length ? field.value : "Select a value"}
             onFocus={() => {
-              setState((prevState) => ({
+              setDataState((prevState) => ({
                 ...prevState,
                 open: true
               }));
             }}
             onKeyDown={handleKeyDown} />
 
-          {state.open && (
+          {dataState.open && (
             <SelectorListWrapper>
               {defaultState && defaultState.length &&
                 defaultState.map((option: any) => (
@@ -167,7 +163,7 @@ const Index = ({ control, data, name, label, spinner }: SelectorProps<any>) => {
             disabled={!field.value.length}
             onClick={() => {
               field.onChange("");
-              setState((prevState) => ({
+              setDataState((prevState) => ({
                 ...prevState,
                 data: defaultState,
                 open: false
@@ -181,15 +177,15 @@ const Index = ({ control, data, name, label, spinner }: SelectorProps<any>) => {
             }
 
           <SelectorCommand
-            aria-label={state.open ? "Close options" : "Open options"}
+            aria-label={dataState.open ? "Close options" : "Open options"}
             onClick={() => {
-              setState((prevState) => ({
+              setDataState((prevState) => ({
                 ...prevState,
                 open: !prevState.open,
               }));
             }}
           >
-            {!state.open && 
+            {!dataState.open && 
               (<ChevronDown size={20} strokeWidth={2} />) || 
               (<ChevronUp size={20} strokeWidth={2} />)
             }
