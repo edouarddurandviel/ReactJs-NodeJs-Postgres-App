@@ -1,0 +1,17 @@
+
+
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - type: bind
+        source: ./otel-collector.yml
+        target: /etc/otelcol-contrib/config.yaml
+        read_only: true
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    restart: unless-stopped
+
+ 

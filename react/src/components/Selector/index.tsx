@@ -19,15 +19,15 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
     fieldState: { error },
   } = useController<any>({ name, control });
 
+  const [count, setCount] = useState(0);
   const selectorRef = useRef<any>(null);
-  const [state, setState] = useState<{open: boolean, option: any, state: any}>({
+  const [state, setState] = useState<{open: boolean, option: any, data: any}>({
     open: false,
     option: null, 
-    state: null
+    data: [...data]
   });
 
-  useEffect(() => {
-    const handleClick = (e: Event) => {
+   const handleClick = (e: Event) => {
       if (selectorRef.current && !selectorRef.current.contains(e.target)) {
         setState((prevState) => ({
           ...prevState,
@@ -36,6 +36,42 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
       }
     };
 
+
+
+    const handleKeyDown = (event: any) => {
+      let nextCount: any;
+      
+      if(event.key === "ArrowDown"){
+        event.preventDefault();
+        nextCount = (count + 1) % data.length;
+      }
+
+      if(event.key === "ArrowUp"){
+        event.preventDefault();
+        nextCount = (count - 1) % data.length;
+      }
+
+      if(event.key === "ArrowDown" || event.key === "ArrowUp"){
+        event.preventDefault();
+        setCount(nextCount);
+        setState((prevState) => ({
+          ...prevState,
+          data: data.map((item, index) => {
+              return index === nextCount ? `${item} selected` : item
+            }
+          ),
+        }));
+      }
+
+      if(event.key === "Enter"){
+        setState((prevState) => ({
+          ...prevState,
+          open: false
+        }));
+      }
+    };
+
+  useEffect(() => {
     document.addEventListener("mousedown", handleClick);
     return () => {
       document.removeEventListener("mousedown", handleClick);
@@ -45,11 +81,14 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
   return (
       <SelectPlaceholder>
         <SelectorLabel htmlFor="company">{label}</SelectorLabel>
-        <SelectorHeader role="combobox" aria-expanded={state.open} ref={selectorRef}>
+        <SelectorHeader role="listbox" aria-expanded={state.open} ref={selectorRef}>
           <SelectedValue
             tabIndex={0}
             auto-complete="off"
+            aria-atomic="true"
+            aria-live="assertive"
             aria-autocomplete="list"
+            role="alert"
             readOnly
             name={field.name}
             value={field.value.length ? field.value : "Select a value"}
@@ -59,12 +98,12 @@ const Index = ({ control, data, name, label }: SelectorProps<any>) => {
                 open: true
               }));
             }}
-          />
+            onKeyDown={handleKeyDown} />
 
           {state.open && (
             <SelectorListWrapper>
-              {data &&
-                data.map((option) => (
+              {state && state.data.length &&
+                state.data.map((option: any) => (
                   <SelectorList
                     role="option"
                     aria-checked={state.option === option}
