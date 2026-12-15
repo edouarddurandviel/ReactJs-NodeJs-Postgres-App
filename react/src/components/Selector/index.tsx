@@ -119,7 +119,7 @@ const Index = ({ control, data, name, label, spinner }: SelectorProps<any>) => {
   return (
       <SelectPlaceholder>
         <SelectorLabel htmlFor="company">{label}</SelectorLabel>
-        <SelectorHeader role="listbox" aria-expanded={state.open} ref={selectorRef}>
+        <SelectorHeader role="listbox" aria-expanded={dataState.open} ref={selectorRef}>
           <SelectedValue
             tabIndex={0}
             auto-complete="off"
